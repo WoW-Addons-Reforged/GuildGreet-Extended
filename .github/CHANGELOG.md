@@ -5,7 +5,7 @@ All notable changes to **GuildGreet Extended** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [13.2.3] - 2026-11-29
 
 ### Fixed
 - **Safe Greeting Format Fallback (`core/GuildGreet-Messages.lua`)**: Guarded `string.format(message, name, option)` in `SendGreet` and `SendBye` via `SafeFormatMessage()` so custom or localized messages with mismatched numeric format specifiers (`%d`) or unescaped `%` characters never trigger a `bad argument #2 to 'format' (number expected, got string)` Lua error (Fixes #59).
