@@ -216,6 +216,28 @@ function GLDG.Messages:ParseCustomMessage(cname, name, msg)
 	return msg
 end
 
+local function SafeFormatMessage(fmt, arg1, arg2)
+	if type(fmt) ~= "string" then
+		return tostring(fmt or "")
+	end
+	local ok, formatted = pcall(string.format, fmt, arg1, arg2)
+	if ok and formatted then
+		return formatted
+	end
+	local a1 = arg1 ~= nil and tostring(arg1) or ""
+	local a2 = arg2 ~= nil and tostring(arg2) or ""
+	local safeFmt = string.gsub(fmt, "%%%%", "\001")
+	safeFmt = string.gsub(safeFmt, "%%([%-%+%s#0]*%d*%.?%d*[diuoxXfFeEgG])", "%%s")
+	safeFmt = string.gsub(safeFmt, "%%([^s])", "%%%%%1")
+	safeFmt = string.gsub(safeFmt, "%%$", "%%%%")
+	safeFmt = string.gsub(safeFmt, "\001", "%%%%")
+	local ok2, formatted2 = pcall(string.format, safeFmt, a1, a2)
+	if ok2 and formatted2 then
+		return formatted2
+	end
+	return fmt
+end
+
 -------------------------------
 -- Filter Messages --
 -------------------------------
@@ -322,7 +344,7 @@ function GLDG.Messages:SendGreet(name, testing)
 
 	-- Parse for our own %-codes
 	local message = self:ParseCustomMessage(cname, name, msg)
-	message = string.format(message, name, option)
+	message = SafeFormatMessage(message, name, option)
 
 	-- Send greeting
 	if testing then
@@ -399,7 +421,7 @@ function GLDG.Messages:SendBye(name, testing)
 
 	-- Parse for our own %-codes
 	local message = self:ParseCustomMessage(cname, name, msg)
-	message = string.format(message, name, option)
+	message = SafeFormatMessage(message, name, option)
 
 	-- Send goodbye
 	if testing then

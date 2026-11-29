@@ -5,6 +5,12 @@ All notable changes to **GuildGreet Extended** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **Safe Greeting Format Fallback (`core/GuildGreet-Messages.lua`)**: Guarded `string.format(message, name, option)` in `SendGreet` and `SendBye` via `SafeFormatMessage()` so custom or localized messages with mismatched numeric format specifiers (`%d`) or unescaped `%` characters never trigger a `bad argument #2 to 'format' (number expected, got string)` Lua error (Fixes #59).
+- **Offline Changes Login Summary Popup & `GLDG.GUI` Namespace Fix (`GuildGreet.lua`, `core/GuildGreet-PlayerManager.lua`)**: Fixed `GLDG:OnInitialize()` overwriting the `GLDG.GUI` module table with the string `"GuildGreetFrame"` (which broke `GLDG_CreatePasteListFrame()` and `FriendsUpdate()`), and cleared `GLDG_InitCheck` bit `1` / set bit `8` + called `GLDG_StartupCheck()` after the initial guild roster scan so `DeltaPopup` (`GLDG_PasteList.List`) opens cleanly when offline changes were recorded.
+
 ## [13.2.2] - 2026-11-18
 
 ### Fixed
