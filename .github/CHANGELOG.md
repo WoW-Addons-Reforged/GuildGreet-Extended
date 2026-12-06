@@ -5,7 +5,16 @@ All notable changes to **GuildGreet Extended** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [13.2.4] - 2026-12-06
+
+### Fixed
+- **Include `GLDG.GUI` Namespace & Offline Changes Fix in Release (`GuildGreet.lua`, `core/GuildGreet-PlayerManager.lua`)**: Committed the `self.GUIFrameName = "GuildGreetFrame"` fix so `GLDG.GUI` is no longer overwritten with a string at login, resolving `GuildGreet.lua:1755: attempt to call a nil value` in `GLDG_ShowPlayers` (Fixes #61).
+- **Prevent `ADDON_ACTION_BLOCKED` on Login AutoGreet (`core/GuildGreet-Database.lua`, `core/GuildGreet-Core.lua`)**: Set `GLDG_autoGreeted = 1` before dispatching, skipped automatic non-hardware-event `SendChatMessage` calls during `GUILD_ROSTER_UPDATE` on modern clients using `C_ChatInfo.SendChatMessage` (WoW Forever `16001` / Retail `11.0+`), and updated `GreetGuild`/`GreetChannel` to use `C_ChatInfo.SendChatMessage` with `InCombatLockdown()` and `pcall(string.format, ...)` guards (Fixes #62).
+
+### Removed
+- **Plane Sync Workflow (`.github/workflows/plane-sync.yml`)**: Removed the deprecated Plane issue/PR sync GitHub Actions workflow.
+
+## [13.2.3] - 2026-11-29
 
 ### Removed
 - **Plane Sync Workflow (`.github/workflows/plane-sync.yml`)**: Removed the deprecated Plane issue/PR sync GitHub Actions workflow.

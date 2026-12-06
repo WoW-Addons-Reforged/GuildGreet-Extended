@@ -739,9 +739,13 @@ function GLDG.Database:RosterImportFull()
 
 	-- Auto-greet functionality
 	if GLDG_Data.AutoGreet and GLDG_Data.AutoGreet[GLDG.Realm.." - "..GLDG.Player] then
-		if (GLDG_Data.AutoGreet[GLDG.Realm.." - "..GLDG.Player] and (GLDG_autoGreeted == 0)) then
-			GLDG_KeyGreet()
+		if GLDG_autoGreeted == 0 then
 			GLDG_autoGreeted = 1
+			-- Modern clients (Retail 11.0+/12.0+ and WoW Forever 16001) require a hardware event for
+			-- C_ChatInfo.SendChatMessage; calling it from GUILD_ROSTER_UPDATE triggers ADDON_ACTION_BLOCKED.
+			if not (C_ChatInfo and C_ChatInfo.SendChatMessage) and not (InCombatLockdown and InCombatLockdown()) then
+				GLDG_KeyGreet()
+			end
 		end
 	end
 end

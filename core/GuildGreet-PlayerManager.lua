@@ -455,6 +455,14 @@ function GLDG.PlayerManager:UpdateCharacterData(newRoster, newlyOnline)
 
 	self.initialRosterDone = true
 
+	if isInitialScan and GLDG_InitCheck and bit then
+		GLDG_InitCheck = bit.band(GLDG_InitCheck, bit.bnot(1)) -- guild no longer pending
+		GLDG_InitCheck = bit.bor(GLDG_InitCheck, 8) -- guild done
+		if GLDG_StartupCheck then
+			GLDG_StartupCheck()
+		end
+	end
+
 	if isInitialScan and ((offlineLevels and #offlineLevels > 0) or (offlineRanks and #offlineRanks > 0)) then
 		local function summarize(items)
 			local shown = {}

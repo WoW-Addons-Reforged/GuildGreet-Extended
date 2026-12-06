@@ -400,9 +400,9 @@ function GLDG:OnInitialize()
 	self.db = LibStub("AceDB-3.0"):New("GuildGreetDB", defaults, true)
 	GLDG.db = self.db  -- Make db accessible globally for all modules
 
-	-- Set addon constants as instance properties
+	-- Set addon constants as instance properties (keep GLDG.GUI module table intact)
 	self.NAME = "GuildGreet"
-	self.GUI = "GuildGreetFrame"
+	self.GUIFrameName = "GuildGreetFrame"
 	self.LIST = "GuildGreetList"
 	self.COLOUR = "GuildGreetColourFrame"
 	self.VERSION = 100000

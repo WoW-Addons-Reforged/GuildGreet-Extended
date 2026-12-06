@@ -139,6 +139,7 @@ end
 ------------------------------------------------------------
 function GLDG.Core:GreetGuild()
 	if (GLDG.unique_GuildName=="") then return end
+	if InCombatLockdown and InCombatLockdown() then return end
 
 	local list = GLDG_DataGreet.Guild
 	list = GLDG_FilterMessages(nil, list)
@@ -150,12 +151,15 @@ function GLDG.Core:GreetGuild()
 	msg = GLDG_ParseCustomMessage("", "", msg)
 
 	-- Send greeting (still parse for %s for backwards compatibility)
-	SendChatMessage(string.format(msg, GLDG_GuildAlias), "GUILD")
+	local ok, formatted = pcall(string.format, msg, GLDG_GuildAlias or "")
+	local sendChat = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+	sendChat(ok and formatted or msg, "GUILD")
 end
 
 ------------------------------------------------------------
 function GLDG.Core:GreetChannel()
 	if not GLDG_ChannelName then return end
+	if InCombatLockdown and InCombatLockdown() then return end
 	local list = GLDG_DataGreet.Channel
 	list = GLDG_FilterMessages(nil, list)
 
@@ -168,7 +172,9 @@ function GLDG.Core:GreetChannel()
 	-- Send greeting
 	local channel = GetChannelName(GLDG_ChannelName)
 	if channel and channel > 0 then
-		SendChatMessage(string.format(msg, GLDG_GuildAlias or ""), "CHANNEL", nil, tostring(channel))
+		local ok, formatted = pcall(string.format, msg, GLDG_GuildAlias or "")
+		local sendChat = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+		sendChat(ok and formatted or msg, "CHANNEL", nil, tostring(channel))
 	end
 end
 
