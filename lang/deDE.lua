@@ -977,4 +977,26 @@ L["Copy settings from another profile into '%s'."] = "Einstellungen aus einem an
 L["Permanently remove an inactive profile."] = "Ein nicht aktives Profil dauerhaft löschen."
 L["|cFFFFFF7FGuild member notification|r is currently turned off (See Interface settings, Game, Social).\r\nThis means that GuildGreet is unable to reliably track when your guild mates come online or go offline.\r\n\r\nThis question will only be asked once. To manually check later on type |cFFFFFF7F/gg alert|r.\r\n\r\nDo you want to activate these notifications? (Recommended)"] = "|cFFFFFF7FGildenmitglieder-Benachrichtigung|r ist derzeit deaktiviert.\r\nDadurch kann GuildGreet nicht zuverlässig erkennen, wann Gildenmitglieder online oder offline gehen.\r\n\r\nMöchtest du diese Benachrichtigung jetzt aktivieren? (Empfohlen)"
 
+L["Name2Chat Bridge"] = "Name2Chat Bridge"
+L["Connected"] = "Verbunden"
+L["Not loaded"] = "Nicht geladen"
+L["Learn player aliases automatically from Name2Chat prefixes"] = "Spitznamen/Aliase automatisch aus Name2Chat-Präfixen lernen"
+
+L["About"] = "Über"
+L["Version, author, license, links & donations"] = "Version, Autor, Lizenz, Links & Spenden"
+L["Version"] = "Version"
+L["Author"] = "Autor"
+L["License"] = "Lizenz"
+L["Original Authors"] = "Ursprüngliche Autoren"
+L["Links & Resources"] = "Links & Ressourcen"
+L["Support & Donations"] = "Unterstützen & Spenden"
+L["Click any link field and press Ctrl+C to copy."] = "Klicke in ein Link-Feld und drücke Strg+C zum Kopieren."
+L["GitHub Repository"] = "GitHub-Repository"
+L["Report Bug / Issues"] = "Fehler melden / Issues"
+L["CurseForge"] = "CurseForge"
+L["Wago.io"] = "Wago.io"
+L["Donation Page"] = "Spendenseite"
+L["Ko-fi"] = "Ko-fi"
+L["Buy Me a Coffee"] = "Buy Me a Coffee"
+
 --@localization(locale="deDE", format="lua_additive_table", same-key-is-true=true, handle-subnamespaces="concat")@

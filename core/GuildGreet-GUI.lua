@@ -502,8 +502,12 @@ end
 -- Frame Creation Functions --
 -------------------------------
 
+local function getPasteListKey()
+	return (GLDG.Realm or GetRealmName() or "").." - "..(GLDG.Player or UnitName("player") or "")
+end
+
 function GLDG.GUI:CreatePasteListFrame()
-local key = (GLDG.Realm or GetRealmName()).." - "..(GLDG.Player or UnitName("player"))
+local key = getPasteListKey()
 if not GLDG_Data.Frameopts then GLDG_Data.Frameopts = {} end
 if not GLDG_Data.Frameopts[key] then
 	GLDG_Data.Frameopts[key] = {
@@ -543,7 +547,7 @@ GLDG_PasteList.List:SetScript("OnMouseUp",
 		if button == "LeftButton" then
 			self:StopMovingOrSizing()
 
-			local opts = GLDG_Data.Frameopts[GLDG.Realm.." - "..GLDG.Player]
+			local opts = GLDG_Data.Frameopts[getPasteListKey()]
 			local from, _, to, x, y = self:GetPoint()
 
 			opts.anchorFrom = from
@@ -562,17 +566,18 @@ GLDG_PasteList.List:SetScript("OnMouseUp",
 			opts.offsety = y
 		elseif button == "RightButton" then
 			self:StopMovingOrSizing()
-			GLDG_Data.Frameopts[GLDG.Realm.." - "..GLDG.Player].Width = self:GetWidth()
-			GLDG_Data.Frameopts[GLDG.Realm.." - "..GLDG.Player].Height = self:GetHeight()
-			GLDG_PasteList.List.Box:SetWidth(GLDG_Data.Frameopts[GLDG.Realm.." - "..GLDG.Player].Width - 40)
+			local curKey = getPasteListKey()
+			GLDG_Data.Frameopts[curKey].Width = self:GetWidth()
+			GLDG_Data.Frameopts[curKey].Height = self:GetHeight()
+			GLDG_PasteList.List.Box:SetWidth(GLDG_Data.Frameopts[curKey].Width - 40)
 		end
 	end)
 GLDG_PasteList.List:Hide()
-GLDG_PasteList.List:SetPoint(GLDG_Data.Frameopts[GLDG.Realm.." - "..GLDG.Player].anchorFrom, UIParent, GLDG_Data.Frameopts[GLDG.Realm.." - "..GLDG.Player].anchorTo, GLDG_Data.Frameopts[GLDG.Realm.." - "..GLDG.Player].offsetx, GLDG_Data.Frameopts[GLDG.Realm.." - "..GLDG.Player].offsety)
+GLDG_PasteList.List:SetPoint(GLDG_Data.Frameopts[key].anchorFrom, UIParent, GLDG_Data.Frameopts[key].anchorTo, GLDG_Data.Frameopts[key].offsetx, GLDG_Data.Frameopts[key].offsety)
 GLDG_PasteList.List:SetUserPlaced(true)
 GLDG_PasteList.List:SetFrameStrata("DIALOG")
-GLDG_PasteList.List:SetHeight(GLDG_Data.Frameopts[GLDG.Realm.." - "..GLDG.Player].Height)
-GLDG_PasteList.List:SetWidth(GLDG_Data.Frameopts[GLDG.Realm.." - "..GLDG.Player].Width)
+GLDG_PasteList.List:SetHeight(GLDG_Data.Frameopts[key].Height)
+GLDG_PasteList.List:SetWidth(GLDG_Data.Frameopts[key].Width)
 
 GLDG_PasteList.List.backdropInfo = {
 	bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
@@ -585,7 +590,8 @@ GLDG_PasteList.List:ApplyBackdrop()
 GLDG_PasteList.List:SetBackdropColor(0,0,0, 0.8)
 GLDG_PasteList.List:SetScript("OnShow", GLDG_PasteList.Show)
 
-GLDG_PasteList.List.Done = CreateFrame("Button", "", GLDG_PasteList.List, "OptionsButtonTemplate")
+GLDG_PasteList.List.Done = CreateFrame("Button", nil, GLDG_PasteList.List, "UIPanelButtonTemplate")
+GLDG_PasteList.List.Done:SetSize(96, 22)
 GLDG_PasteList.List.Done:SetText("Close")
 GLDG_PasteList.List.Done:SetPoint("BOTTOMRIGHT", GLDG_PasteList.List, "BOTTOMRIGHT", -10, 10)
 GLDG_PasteList.List.Done:SetScript("OnClick", GLDG_PasteList.Done)
@@ -596,7 +602,7 @@ GLDG_PasteList.List.Scroll:SetPoint("RIGHT", GLDG_PasteList.List, "RIGHT", -30, 
 GLDG_PasteList.List.Scroll:SetPoint("BOTTOM", GLDG_PasteList.List.Done, "TOP", 0, 10)
 
 GLDG_PasteList.List.Box = CreateFrame("EditBox", "GLDG_PasteListEditBox", GLDG_PasteList.List.Scroll)
-GLDG_PasteList.List.Box:SetWidth(GLDG_Data.Frameopts[GLDG.Realm.." - "..GLDG.Player].Width - 40)
+GLDG_PasteList.List.Box:SetWidth(GLDG_Data.Frameopts[key].Width - 40)
 GLDG_PasteList.List.Box:SetHeight(85)
 GLDG_PasteList.List.Box:SetMultiLine(true)
 GLDG_PasteList.List.Box:SetAutoFocus(false)

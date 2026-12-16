@@ -74,6 +74,95 @@ function GLDG.PlayerManager:NormalizeStoredPlayers()
 	end
 end
 
+-------------------------------
+-- Name2Chat Bridge API      --
+-------------------------------
+
+local function FindBridgeCharEntry(charName)
+	if type(charName) ~= "string" or charName == "" or type(GLDG_DataChar) ~= "table" then
+		return nil, nil
+	end
+	local short = Ambiguate(charName)
+	local entry = GLDG_DataChar[charName] or GLDG_DataChar[short]
+	if entry then
+		return entry, GLDG_DataChar[charName] and charName or short
+	end
+	local lowerShort = string.lower(short)
+	for k, v in pairs(GLDG_DataChar) do
+		if type(k) == "string" and string.lower(Ambiguate(k)) == lowerShort and type(v) == "table" then
+			return v, k
+		end
+	end
+	return nil, nil
+end
+
+function GLDG:GetBridgeDisplayName(charName)
+	local entry = FindBridgeCharEntry(charName)
+	if not entry then return nil, nil end
+
+	if type(entry.alias) == "string" and entry.alias ~= "" then
+		return entry.alias, "alias"
+	end
+	if type(entry.alt) == "string" and entry.alt ~= "" then
+		local mainEntry = FindBridgeCharEntry(entry.alt)
+		if mainEntry and type(mainEntry.alias) == "string" and mainEntry.alias ~= "" then
+			return mainEntry.alias, "alias"
+		end
+		return Ambiguate(entry.alt), "main"
+	end
+	return nil, nil
+end
+
+function GLDG:GetBridgeClassToken(charName)
+	local entry = FindBridgeCharEntry(charName)
+	if entry and type(entry.enClass) == "string" and entry.enClass ~= "" then
+		return entry.enClass
+	end
+	return nil
+end
+
+function GLDG:LearnAliasFromBridge(charName, aliasName)
+	if self.db and self.db.profile and self.db.profile.bridgeLearnFromName2Chat == false then
+		return false
+	end
+	if type(charName) ~= "string" or type(aliasName) ~= "string" then
+		return false
+	end
+	local cleanAlias = strtrim and strtrim(aliasName) or string.gsub(aliasName, "^%s*(.-)%s*$", "%1")
+	if cleanAlias == "" then return false end
+
+	local shortChar = Ambiguate(charName)
+	if string.lower(cleanAlias) == string.lower(shortChar) then
+		return false
+	end
+
+	local entry = FindBridgeCharEntry(charName)
+	if not entry then return false end
+
+	-- Prefer storing on the character's main if linked
+	if type(entry.alt) == "string" and entry.alt ~= "" then
+		local mainEntry = FindBridgeCharEntry(entry.alt)
+		if mainEntry then
+			if mainEntry.manualAlias or (type(mainEntry.alias) == "string" and mainEntry.alias ~= "") then
+				return false
+			end
+			if string.lower(cleanAlias) == string.lower(Ambiguate(entry.alt)) then
+				return false
+			end
+			mainEntry.alias = cleanAlias
+			mainEntry.manualAlias = false
+			return true
+		end
+	end
+
+	if entry.manualAlias or (type(entry.alias) == "string" and entry.alias ~= "") then
+		return false
+	end
+	entry.alias = cleanAlias
+	entry.manualAlias = false
+	return true
+end
+
 function GLDG.PlayerManager:RosterImport(silent)
 	if GLDG.SyncDatabaseReferences then
 		GLDG:SyncDatabaseReferences()

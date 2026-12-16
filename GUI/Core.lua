@@ -72,6 +72,12 @@ local CATEGORIES = {
         desc  = L["Profile Management"] or "Manage AceDB configuration profiles",
         icon  = "Interface\\Icons\\INV_Misc_Book_09",
     },
+    {
+        id    = "about",
+        label = L["About"] or "About",
+        desc  = L["Version, author, license, links & donations"] or "Version, author, license, links & donations",
+        icon  = "Interface\\Icons\\INV_Misc_QuestionMark",
+    },
 }
 
 local function UpdateSidebarStats()
@@ -629,6 +635,8 @@ function GLDG:SelectTab(tab)
         tab = "players"
     elseif tab == "greeting" then
         tab = "greetings"
+    elseif tab == "info" then
+        tab = "about"
     end
 
     currentTab = tab
@@ -679,6 +687,7 @@ function GLDG:SelectTab(tab)
     if tab ~= "cleanup" and self.HideCleanupTabPanel then self:HideCleanupTabPanel() end
     if tab ~= "colour" and self.HideColourTabPanel then self:HideColourTabPanel() end
     if tab ~= "profiles" and self.HideProfilesTabPanel then self:HideProfilesTabPanel() end
+    if tab ~= "about" and self.HideAboutTabPanel then self:HideAboutTabPanel() end
 
     -- Mount native Dark-Slate & Gold tab panels directly
     if tab == "players" and self.ShowPlayersTabPanel then
@@ -695,6 +704,9 @@ function GLDG:SelectTab(tab)
         return
     elseif tab == "profiles" and self.ShowProfilesTabPanel then
         self:ShowProfilesTabPanel(contentHost)
+        return
+    elseif tab == "about" and self.ShowAboutTabPanel then
+        self:ShowAboutTabPanel(contentHost)
         return
     end
 

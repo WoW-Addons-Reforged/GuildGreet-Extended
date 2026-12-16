@@ -56,6 +56,7 @@ Supports **all World of Warcraft flavors** from a single unified codebase:
 - **Smart Twink / Main Note Detection**: Automatically scans public and officer guild notes for `Twink`, `Alt`, and `Main` references (including multi-word character names such as `"twink aerandir elfaron"`) and links the character to the matching Main in the guild roster without copying raw guild notes into player aliases.
 - **Chat Enhancement**: Optionally prepends `{Main}` or `{Alias}` tags to guild, officer, whisper, and channel messages so you always know who you are talking to.
 - **Live Roster Search & Role Filters**: Instant search-as-you-type and role filtering by name, first name/alias, main, note, online status, unassigned characters, or ignored players.
+- **Name2Chat Bridge**: Optional bidirectional integration with **[Name2Chat](https://github.com/gOOvER/Name2Chat)** ([CurseForge](https://www.curseforge.com/wow/addons/name2chat)) — shares your Main/Alias and class cache with Name2Chat and can automatically learn new aliases from incoming Name2Chat prefixes (configurable under *Settings → Other → Name2Chat Bridge*, never overwrites manual aliases).
 
 ### 💬 16 Greeting Categories & Custom Collections
 - **Master-Detail Template Studio**: Browse all **16 greeting categories** (`Player Events` & `Own Announcements`) in a dedicated left sidebar with live template counters, insert placeholders with 1-click **Placeholder Chips**, preview rendered messages inline, and edit or remove templates via compact icon buttons.

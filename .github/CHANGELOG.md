@@ -5,16 +5,22 @@ All notable changes to **GuildGreet Extended** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [13.3.1] - 2026-12-16
+
+### Added
+- **About Tab (`GUI/About.lua`, `GUI/Core.lua`, `GuildGreet.toc`, `lang/`)**: Added a dedicated Dark-Slate & Gold **About / Über** sidebar tab with version, author (`gOOvER`), original credits, license (`GPL-3.0`), and copyable links to GitHub, Issues, CurseForge, Wago.io, and donation pages (`donate.goover.dev`, Ko-fi, Buy Me a Coffee).
+- **Name2Chat Bridge (`core/GuildGreet-PlayerManager.lua`, `GUI/Settings.lua`)**: Added optional public Bridge API (`GetBridgeDisplayName`, `GetBridgeClassToken`, `LearnAliasFromBridge`) and a **Name2Chat Bridge** section under *Settings -> Other* with live connection status and toggle to automatically learn aliases from incoming `Name2Chat` prefixes (never overwrites manual aliases).
+
+### Fixed
+- **Retail Midnight `OptionsButtonTemplate` Login Error (`core/GuildGreet-GUI.lua`, #63)**: Replaced the removed `OptionsButtonTemplate` in `GLDG.GUI:CreatePasteListFrame()` with `UIPanelButtonTemplate` (sized `96×22`, `nil` frame name) and guarded `Frameopts` realm/player key lookups with `getPasteListKey()`, fixing `CreateFrame(): Couldn't find inherited node 'OptionsButtonTemplate'` on login.
+
 ## [13.2.4] - 2026-12-06
 
 ### Fixed
 - **Include `GLDG.GUI` Namespace & Offline Changes Fix in Release (`GuildGreet.lua`, `core/GuildGreet-PlayerManager.lua`)**: Committed the `self.GUIFrameName = "GuildGreetFrame"` fix so `GLDG.GUI` is no longer overwritten with a string at login, resolving `GuildGreet.lua:1755: attempt to call a nil value` in `GLDG_ShowPlayers` (Fixes #61).
 - **Prevent `ADDON_ACTION_BLOCKED` on Login AutoGreet (`core/GuildGreet-Database.lua`, `core/GuildGreet-Core.lua`)**: Set `GLDG_autoGreeted = 1` before dispatching, skipped automatic non-hardware-event `SendChatMessage` calls during `GUILD_ROSTER_UPDATE` on modern clients using `C_ChatInfo.SendChatMessage` (WoW Forever `16001` / Retail `11.0+`), and updated `GreetGuild`/`GreetChannel` to use `C_ChatInfo.SendChatMessage` with `InCombatLockdown()` and `pcall(string.format, ...)` guards (Fixes #62).
-
-### Removed
-- **Plane Sync Workflow (`.github/workflows/plane-sync.yml`)**: Removed the deprecated Plane issue/PR sync GitHub Actions workflow.
-
-## [13.2.3] - 2026-11-29
 
 ### Removed
 - **Plane Sync Workflow (`.github/workflows/plane-sync.yml`)**: Removed the deprecated Plane issue/PR sync GitHub Actions workflow.
@@ -39,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Replaced hardcoded `string.sub(ERR_FRIEND_ONLINE_SS, 20)` pattern slicing with `GLDG_BuildSystemPattern` and stripped color codes in `ProcessSystemMessage` (plus `issecretvalue` guard) so login system messages match reliably across locales and clients.
   - Added offline-to-online transition fallback in `ScanGuildRoster` / `UpdateCharacterData` so logins are queued even when `CHAT_MSG_SYSTEM` doesn't match, and prevented offline level-ups detected at login (`justLoggedIn`) from setting `newlvl = true` and overriding `"Logged in"` / `"Relog"` in the greet popup.
 - **Login Summary Popup Always Enabled (`core/GuildGreet-Utils.lua`, `core/GuildGreet-HelpUtils.lua`, `GUI/Settings.lua`)**: Ensured `DeltaPopup` is always enabled (`true`) on login so the offline changes summary popup is active by default.
+- **Online-Only Greet Queue, Login Away Summary & Self-Exclusion (`GuildGreet.lua`, `core/GuildGreet-PlayerManager.lua`, `core/GuildGreet-Messages.lua`, `core/GuildGreet-GUI.lua`)**:
+  - Prevented offline guild/friend level-ups and promotions detected during the initial login roster scan from flooding the greet list; instead, offline changes are recorded in `StartupList` and printed as a compact `"Während deiner Abwesenheit"` chat summary.
+  - Added `GLDG:IsOwnCharacter(name)` and filtered out the player's own character across `ShowQueue()`, `UpdateCharacterData()`, channel joins, achievements, guild joins, and promotions so your own character never appears in the greet list.
 - **Main Selection Dropdown in Player Edit Popup (`GUI/Players.lua`)**: Allowed selecting any non-alt member of the active guild in the **Assign as Alt of Main** dropdown (even if they were not manually flagged as `Main` beforehand), and automatically sets `main = true` on the chosen target character when saving.
 
 ### Added

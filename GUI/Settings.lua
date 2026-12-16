@@ -733,6 +733,29 @@ local function BuildOtherSubTab(scroll)
         end)
         sysGroup:AddChild(minimapToggle)
     end
+
+    -- Name2Chat Bridge Integration Group
+    local n2cLoaded = (_G.Name2Chat ~= nil)
+    local bridgeStatus = n2cLoaded
+        and ("|cff55ff55[" .. (L["Connected"] or "Connected") .. "]|r")
+        or ("|cff888894[" .. (L["Not loaded"] or "Not loaded") .. "]|r")
+
+    local bridgeGroup = AceGUI:Create("InlineGroup")
+    bridgeGroup:SetTitle((L["Name2Chat Bridge"] or "Name2Chat Bridge") .. "  " .. bridgeStatus)
+    bridgeGroup:SetFullWidth(true)
+    bridgeGroup:SetLayout("Flow")
+    scroll:AddChild(bridgeGroup)
+
+    local bridgeLearn = AceGUI:Create("CheckBox")
+    bridgeLearn:SetLabel(L["Learn player aliases automatically from Name2Chat prefixes"] or "Learn player aliases automatically from Name2Chat prefixes")
+    bridgeLearn:SetValue(not (GLDG.db and GLDG.db.profile and GLDG.db.profile.bridgeLearnFromName2Chat == false))
+    bridgeLearn:SetFullWidth(true)
+    bridgeLearn:SetCallback("OnValueChanged", function(_, _, val)
+        if GLDG.db and GLDG.db.profile then
+            GLDG.db.profile.bridgeLearnFromName2Chat = val and true or false
+        end
+    end)
+    bridgeGroup:AddChild(bridgeLearn)
 end
 
 function GLDG:CreateSettingsTab(container)
