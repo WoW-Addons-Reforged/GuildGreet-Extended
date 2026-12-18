@@ -43,6 +43,7 @@ GUI\Settings.lua
 GUI\Greetings.lua
 GUI\Players.lua
 GUI\Cleanup.lua
+GUI\Bans.lua
 GUI\Colour.lua
 GUI\Profiles.lua
 GUI\About.lua

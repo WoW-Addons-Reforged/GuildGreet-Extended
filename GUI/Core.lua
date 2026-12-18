@@ -61,6 +61,12 @@ local CATEGORIES = {
         icon  = "Interface\\Icons\\INV_Misc_Bag_08",
     },
     {
+        id    = "bans",
+        label = L["Bans & Archive"] or "Bans & Archive",
+        desc  = L["Guild Ban List & Former Members"] or "Synced guild ban list & former member archive",
+        icon  = "Interface\\Icons\\Ability_Warrior_ShieldBreak",
+    },
+    {
         id    = "colour",
         label = L["Colour"] or "Colours",
         desc  = L["Colour Settings"] or "Customize chat & greeting queue colors",
@@ -743,6 +749,7 @@ function GLDG:SelectTab(tab)
     if tab ~= "players" and self.HidePlayersTabPanel then self:HidePlayersTabPanel() end
     if tab ~= "greetings" and self.HideGreetingsTabPanel then self:HideGreetingsTabPanel() end
     if tab ~= "cleanup" and self.HideCleanupTabPanel then self:HideCleanupTabPanel() end
+    if tab ~= "bans" and self.HideBansTabPanel then self:HideBansTabPanel() end
     if tab ~= "colour" and self.HideColourTabPanel then self:HideColourTabPanel() end
     if tab ~= "profiles" and self.HideProfilesTabPanel then self:HideProfilesTabPanel() end
     if tab ~= "about" and self.HideAboutTabPanel then self:HideAboutTabPanel() end
@@ -772,6 +779,9 @@ function GLDG:SelectTab(tab)
         return
     elseif tab == "cleanup" and self.ShowCleanupTabPanel then
         self:ShowCleanupTabPanel(contentHost)
+        return
+    elseif tab == "bans" and self.ShowBansTabPanel then
+        self:ShowBansTabPanel(contentHost)
         return
     elseif tab == "colour" and self.ShowColourTabPanel then
         self:ShowColourTabPanel(contentHost)

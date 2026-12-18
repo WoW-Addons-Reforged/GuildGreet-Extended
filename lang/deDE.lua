@@ -1045,5 +1045,7 @@ L["NAME CHANGE: %s was previously %s (left %s)."] = "NAMENSWECHSEL: %s hieß fr�
 L["REJOIN: %s returned to the guild (previously left %s)."] = "WIEDEREINTRITT: %s ist zurück in der Gilde (zuvor verlassen am %s)."
 L["GROUP BAN ALERT: %s is on your guild ban list (%s)!"] = "GRUPPEN-BANN-ALARM: %s steht auf der Gilden-Bannliste (%s)!"
 L["GROUP INFO: %s is a former guild member (left %s)."] = "GRUPPEN-INFO: %s ist ein ehemaliges Gildenmitglied (verlassen am %s)."
+L["Bans & Archive"] = "Bannliste & Archiv"
+L["Former Members"] = "Ehemalige Mitglieder"
 
 --@localization(locale="deDE", format="lua_additive_table", same-key-is-true=true, handle-subnamespaces="concat")@

@@ -1050,3 +1050,5 @@ L["NAME CHANGE: %s was previously %s (left %s)."] = true
 L["REJOIN: %s returned to the guild (previously left %s)."] = true
 L["GROUP BAN ALERT: %s is on your guild ban list (%s)!"] = true
 L["GROUP INFO: %s is a former guild member (left %s)."] = true
+L["Bans & Archive"] = true
+L["Former Members"] = true
