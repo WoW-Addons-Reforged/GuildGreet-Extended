@@ -101,28 +101,39 @@ end
 ------------------------------------------------------------
 -- 1. Join Dates, Birthdays & Promotion History
 ------------------------------------------------------------
+local function toEuropeanDate(str)
+    str = trim(str)
+    local y, m, d = str:match("^(%d%d%d%d)%-(%d%d)%-(%d%d)$")
+    if y and m and d then
+        return string.format("%s.%s.%s", d, m, y)
+    end
+    return str
+end
+
 function GLDG:EnsureJoinDate(p)
     if type(p) ~= "table" then return nil end
     if not p.joinDate or p.joinDate == "" then
-        p.joinDate = date("%Y-%m-%d")
+        p.joinDate = date("%d.%m.%Y")
+    else
+        p.joinDate = toEuropeanDate(p.joinDate)
     end
     return p.joinDate
 end
 
 function GLDG:GetEffectiveJoinDate(p)
     if type(p) ~= "table" then return "" end
-    if p.joinDate and p.joinDate ~= "" then return p.joinDate end
+    if p.joinDate and p.joinDate ~= "" then return toEuropeanDate(p.joinDate) end
     if p.alt and GLDG_DataChar and GLDG_DataChar[p.alt] then
         local m = GLDG_DataChar[p.alt]
         if m and m.joinDate and m.joinDate ~= "" then
-            return m.joinDate
+            return toEuropeanDate(m.joinDate)
         end
     end
     return ""
 end
 
 function GLDG:SetFamilyJoinDate(charName, dateStr)
-    local clean = trim(dateStr)
+    local clean = toEuropeanDate(dateStr)
     local now = time()
     forEachFamilyMember(charName, function(_, p)
         p.joinDate = clean ~= "" and clean or nil
@@ -133,7 +144,10 @@ end
 function GLDG:GetAnniversaryYears(p)
     local jd = self:GetEffectiveJoinDate(p)
     if not jd or jd == "" then return 0 end
-    local y, m, d = jd:match("^(%d%d%d%d)%-(%d%d)%-(%d%d)$")
+    local d, m, y = jd:match("^(%d%d)%.(%d%d)%.(%d%d%d%d)$")
+    if not y then
+        y, m, d = jd:match("^(%d%d%d%d)%-(%d%d)%-(%d%d)$")
+    end
     if not y then return 0 end
     local cy, cm, cd = date("%Y"), date("%m"), date("%d")
     if m == cm and d == cd then
@@ -177,7 +191,7 @@ function GLDG:RecordPromotion(charName, oldRank, newRank)
     if not p then return end
     p.promotionHistory = p.promotionHistory or {}
     table.insert(p.promotionHistory, 1, {
-        date = date("%Y-%m-%d"),
+        date = date("%d.%m.%Y"),
         from = tostring(oldRank or "?"),
         to = tostring(newRank or "?"),
     })
@@ -386,7 +400,7 @@ function GLDG:AddGuildBan(playerName, reason, guid)
         guid = guid or "",
         reason = trim(reason or ""),
         bannedBy = stripRealm(UnitName and UnitName("player") or ""),
-        date = date("%Y-%m-%d"),
+        date = date("%d.%m.%Y"),
         ts = time(),
     }
     meta.bans[key] = entry
@@ -561,7 +575,7 @@ local function scanRosterHistory()
                     guid = prev.guid or "",
                     lastRank = prev.rank or "",
                     level = prev.level or 0,
-                    leftDate = date("%Y-%m-%d"),
+                    leftDate = date("%d.%m.%Y"),
                     leftTs = time(),
                 }
             end

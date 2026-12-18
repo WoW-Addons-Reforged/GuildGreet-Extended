@@ -739,21 +739,23 @@ local function EnsureEditPopup()
     local joinLbl = popup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     joinLbl:SetPoint("TOPLEFT", mainDropBtn, "BOTTOMLEFT", 264, -10)
     joinLbl:SetTextColor(unpack(UIStyle.Colors.gold))
-    joinLbl:SetText(L["Join Date"] or "Beitrittsdatum (YYYY-MM-DD)")
+    joinLbl:SetText(L["Join Date"] or "Beitrittsdatum")
     popup.joinLbl = joinLbl
 
-    local joinInput = CreateStyledEditBox(popup, 26, "YYYY-MM-DD")
+    local joinPlaceholder = (GetLocale and GetLocale() == "deDE") and "TT.MM.JJJJ" or "DD.MM.YYYY"
+    local joinInput = CreateStyledEditBox(popup, 26, joinPlaceholder)
     joinInput:SetPoint("TOPLEFT", joinLbl, "BOTTOMLEFT", -2, -4)
-    joinInput:SetWidth(124)
+    joinInput:SetWidth(120)
     popup.joinInput = joinInput
 
     local bdayLbl = popup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    bdayLbl:SetPoint("LEFT", joinLbl, "LEFT", 132, 0)
+    bdayLbl:SetPoint("LEFT", joinLbl, "LEFT", 128, 0)
     bdayLbl:SetTextColor(unpack(UIStyle.Colors.gold))
     bdayLbl:SetText(L["Birthday"] or "Geburtstag")
     popup.bdayLbl = bdayLbl
 
-    local bdayInput = CreateStyledEditBox(popup, 26, "DD.MM")
+    local bdayPlaceholder = (GetLocale and GetLocale() == "deDE") and "TT.MM" or "DD.MM"
+    local bdayInput = CreateStyledEditBox(popup, 26, bdayPlaceholder)
     bdayInput:SetPoint("TOPLEFT", bdayLbl, "BOTTOMLEFT", -2, -4)
     bdayInput:SetPoint("RIGHT", infoBox, "RIGHT", 0, 0)
     popup.bdayInput = bdayInput
@@ -966,6 +968,14 @@ RefreshEditPopup = function()
         editPopup.tagsInput:SetWidth(halfW)
         editPopup.joinLbl:ClearAllPoints()
         editPopup.joinLbl:SetPoint("TOPLEFT", editPopup.mainDropBtn, "BOTTOMLEFT", halfW + 14, -10)
+        local joinW = math.floor((halfW - 8) * 0.56)
+        if editPopup.joinInput then
+            editPopup.joinInput:SetWidth(joinW)
+        end
+        if editPopup.bdayLbl then
+            editPopup.bdayLbl:ClearAllPoints()
+            editPopup.bdayLbl:SetPoint("LEFT", editPopup.joinLbl, "LEFT", joinW + 8, 0)
+        end
     end
 
     local mainItems = GetMainsDropdownItems(editingPlayer)
