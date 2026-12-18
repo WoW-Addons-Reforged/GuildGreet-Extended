@@ -1003,3 +1003,4 @@ L["Wago.io"] = true
 L["Donation Page"] = true
 L["Ko-fi"] = true
 L["Buy Me a Coffee"] = true
+L["Export Hint"] = "Press Ctrl+C to copy the exported data."

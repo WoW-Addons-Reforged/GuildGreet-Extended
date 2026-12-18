@@ -998,5 +998,6 @@ L["Wago.io"] = "Wago.io"
 L["Donation Page"] = "Spendenseite"
 L["Ko-fi"] = "Ko-fi"
 L["Buy Me a Coffee"] = "Buy Me a Coffee"
+L["Export Hint"] = "Drücke Strg+C zum Kopieren der exportierten Daten."
 
 --@localization(locale="deDE", format="lua_additive_table", same-key-is-true=true, handle-subnamespaces="concat")@

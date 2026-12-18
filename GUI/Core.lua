@@ -80,18 +80,43 @@ local CATEGORIES = {
     },
 }
 
+local CreateSidebarButton
+
 function GLDG:RegisterSidebarCategory(cat)
     if type(cat) ~= "table" or not cat.id then return end
+    local updated = false
     for i, existing in ipairs(CATEGORIES) do
         if existing.id == cat.id then
             CATEGORIES[i] = cat
-            return
+            updated = true
+            break
         end
     end
-    -- Insert plugin tabs right above "about"
-    local insertPos = #CATEGORIES
-    if insertPos < 1 then insertPos = 1 end
-    table.insert(CATEGORIES, insertPos, cat)
+    if not updated then
+        -- Insert plugin tabs right above "about" (or at end if not found)
+        local insertPos = #CATEGORIES + 1
+        for i, existing in ipairs(CATEGORIES) do
+            if existing.id == "about" then
+                insertPos = i
+                break
+            end
+        end
+        table.insert(CATEGORIES, insertPos, cat)
+    end
+    -- If the config window was already built, create/update the button and re-layout immediately
+    if sidebarFrame and CreateSidebarButton then
+        if sidebarButtons[cat.id] then
+            if sidebarButtons[cat.id].label then
+                sidebarButtons[cat.id].label:SetText(cat.label)
+            end
+            if sidebarButtons[cat.id].icon and cat.icon then
+                sidebarButtons[cat.id].icon:SetTexture(cat.icon)
+            end
+        else
+            CreateSidebarButton(sidebarFrame, cat, #CATEGORIES)
+        end
+        UpdateChromeFontsAndLayout(false)
+    end
 end
 
 local function UpdateSidebarStats()
@@ -518,10 +543,10 @@ local function CreateMainFrame()
     navHeader:SetTextColor(unpack(UIStyle.Colors.goldDim))
     navHeaderText = navHeader
 
-    for idx, cat in ipairs(CATEGORIES) do
-        local btn = CreateFrame("Button", nil, sidebar, "BackdropTemplate")
+    CreateSidebarButton = function(parentSidebar, cat, idx)
+        local btn = CreateFrame("Button", nil, parentSidebar, "BackdropTemplate")
         btn:SetSize(199, 38)
-        btn:SetPoint("TOPLEFT", sidebar, "TOPLEFT", 8, -36 - (idx - 1) * 42)
+        btn:SetPoint("TOPLEFT", parentSidebar, "TOPLEFT", 8, -36 - (idx - 1) * 42)
         UIStyle:ApplyBox(btn, UIStyle.Colors.bgRow, UIStyle.Colors.borderSubtle)
 
         local activeBar = btn:CreateTexture(nil, "OVERLAY")
@@ -565,6 +590,11 @@ local function CreateMainFrame()
         end)
 
         sidebarButtons[cat.id] = btn
+        return btn
+    end
+
+    for idx, cat in ipairs(CATEGORIES) do
+        CreateSidebarButton(sidebar, cat, idx)
     end
 
     -- Sidebar Info Box at bottom

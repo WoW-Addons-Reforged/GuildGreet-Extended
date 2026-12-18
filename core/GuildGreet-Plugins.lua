@@ -6,6 +6,7 @@
 ------------------------------------------------------------
 
 local GLDG = LibStub("AceAddon-3.0"):GetAddon("GuildGreet")
+local L = LibStub("AceLocale-3.0"):GetLocale("GuildGreet", true) or {}
 
 GLDG.Plugins = GLDG.Plugins or {}
 GLDG.PluginOrder = GLDG.PluginOrder or {}
@@ -22,6 +23,9 @@ local function escapeJsonString(str)
     str = str:gsub("\n", "\\n")
     str = str:gsub("\r", "\\r")
     str = str:gsub("\t", "\\t")
+    str = str:gsub("[%z\1-\31]", function(c)
+        return string.format("\\u%04x", string.byte(c))
+    end)
     return "\"" .. str .. "\""
 end
 
@@ -38,7 +42,7 @@ local function isArrayTable(tbl)
     return maxIdx == count
 end
 
-function GLDG:ToJSON(val)
+local function serializeJSON(val, visited)
     local tv = type(val)
     if val == nil then
         return "null"
@@ -52,23 +56,34 @@ function GLDG:ToJSON(val)
     elseif tv == "string" then
         return escapeJsonString(val)
     elseif tv == "table" then
+        if visited[val] then
+            return "null"
+        end
+        visited[val] = true
+        local out
         if isArrayTable(val) then
             local parts = {}
             for i = 1, #val do
-                parts[i] = self:ToJSON(val[i])
+                parts[i] = serializeJSON(val[i], visited)
             end
-            return "[" .. table.concat(parts, ",") .. "]"
+            out = "[" .. table.concat(parts, ",") .. "]"
         else
             local parts = {}
             for k, v in pairs(val) do
                 if v ~= nil then
-                    parts[#parts + 1] = escapeJsonString(tostring(k)) .. ":" .. self:ToJSON(v)
+                    parts[#parts + 1] = escapeJsonString(tostring(k)) .. ":" .. serializeJSON(v, visited)
                 end
             end
-            return "{" .. table.concat(parts, ",") .. "}"
+            out = "{" .. table.concat(parts, ",") .. "}"
         end
+        visited[val] = nil
+        return out
     end
     return "null"
+end
+
+function GLDG:ToJSON(val)
+    return serializeJSON(val, {})
 end
 
 function GLDG:RegisterPlugin(id, def)
@@ -131,13 +146,17 @@ function GLDG:ShowExportDialog(title, text, hint)
         f:RegisterForDrag("LeftButton")
         f:SetScript("OnDragStart", f.StartMoving)
         f:SetScript("OnDragStop", f.StopMovingOrSizing)
-        f:SetBackdrop({
-            bgFile = "Interface\\Buttons\\WHITE8x8",
-            edgeFile = "Interface\\Buttons\\WHITE8x8",
-            edgeSize = 1,
-        })
-        f:SetBackdropColor(0.07, 0.09, 0.13, 0.97)
-        f:SetBackdropBorderColor(0.85, 0.68, 0.25, 0.9)
+        if UIStyle and UIStyle.ApplyElvUIWindowSkin then
+            UIStyle:ApplyElvUIWindowSkin(f)
+        else
+            f:SetBackdrop({
+                bgFile = "Interface\\Buttons\\WHITE8x8",
+                edgeFile = "Interface\\Buttons\\WHITE8x8",
+                edgeSize = 1,
+            })
+            f:SetBackdropColor(0.07, 0.09, 0.13, 0.97)
+            f:SetBackdropBorderColor(0.85, 0.68, 0.25, 0.9)
+        end
         tinsert(UISpecialFrames, "GuildGreetExportDialog")
 
         local titleText = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
@@ -147,7 +166,7 @@ function GLDG:ShowExportDialog(title, text, hint)
 
         local hintText = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         hintText:SetPoint("TOPLEFT", 16, -38)
-        hintText:SetPoint("TOPRIGHT", -16, -38)
+        hintText:SetPoint("TOPRIGHT", -36, -38)
         hintText:SetJustifyH("LEFT")
         hintText:SetTextColor(0.7, 0.75, 0.85)
         f.hintText = hintText
@@ -159,41 +178,67 @@ function GLDG:ShowExportDialog(title, text, hint)
         local scrollBg = CreateFrame("Frame", nil, f, "BackdropTemplate")
         scrollBg:SetPoint("TOPLEFT", 16, -62)
         scrollBg:SetPoint("BOTTOMRIGHT", -16, 48)
-        scrollBg:SetBackdrop({
-            bgFile = "Interface\\Buttons\\WHITE8x8",
-            edgeFile = "Interface\\Buttons\\WHITE8x8",
-            edgeSize = 1,
-        })
-        scrollBg:SetBackdropColor(0.04, 0.05, 0.08, 1)
-        scrollBg:SetBackdropBorderColor(0.22, 0.26, 0.35, 1)
+        if UIStyle and UIStyle.ApplyBox then
+            UIStyle:ApplyBox(scrollBg, UIStyle.Colors.bgPanel, UIStyle.Colors.borderSubtle)
+        else
+            scrollBg:SetBackdrop({
+                bgFile = "Interface\\Buttons\\WHITE8x8",
+                edgeFile = "Interface\\Buttons\\WHITE8x8",
+                edgeSize = 1,
+            })
+            scrollBg:SetBackdropColor(0.04, 0.05, 0.08, 1)
+            scrollBg:SetBackdropBorderColor(0.22, 0.26, 0.35, 1)
+        end
 
         local sf = CreateFrame("ScrollFrame", "GuildGreetExportScroll", scrollBg, "UIPanelScrollFrameTemplate")
         sf:SetPoint("TOPLEFT", 8, -8)
         sf:SetPoint("BOTTOMRIGHT", -28, 8)
+        f.scrollFrame = sf
 
         local eb = CreateFrame("EditBox", nil, sf)
         eb:SetMultiLine(true)
         eb:SetFontObject(ChatFontNormal)
         eb:SetWidth(560)
+        eb:SetHeight(300)
         eb:SetAutoFocus(true)
         eb:SetScript("OnEscapePressed", function() f:Hide() end)
+        eb:SetScript("OnTextChanged", function(selfEb)
+            local h = math.max(300, (selfEb:GetHeight() or 300))
+            selfEb:SetHeight(h)
+            if sf.UpdateScrollChildRect then sf:UpdateScrollChildRect() end
+        end)
         sf:SetScrollChild(eb)
         f.editBox = eb
 
-        local selectBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-        selectBtn:SetSize(150, 26)
-        selectBtn:SetPoint("BOTTOMLEFT", 16, 12)
-        selectBtn:SetText("Alles markieren")
-        selectBtn:SetScript("OnClick", function()
-            eb:SetFocus()
-            eb:HighlightText()
-        end)
+        local selectLabel = L["Select All"] or "Select All"
+        local closeLabel = L["Close"] or CLOSE or "Close"
+        if UIStyle and UIStyle.CreateButton then
+            local selectBtn = UIStyle:CreateButton(f, selectLabel, 140, 26, function()
+                eb:SetFocus()
+                eb:HighlightText()
+            end, true)
+            selectBtn:SetPoint("BOTTOMLEFT", 16, 12)
 
-        local okBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-        okBtn:SetSize(110, 26)
-        okBtn:SetPoint("BOTTOMRIGHT", -16, 12)
-        okBtn:SetText("Schließen")
-        okBtn:SetScript("OnClick", function() f:Hide() end)
+            local okBtn = UIStyle:CreateButton(f, closeLabel, 100, 26, function()
+                f:Hide()
+            end, false)
+            okBtn:SetPoint("BOTTOMRIGHT", -16, 12)
+        else
+            local selectBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+            selectBtn:SetSize(150, 26)
+            selectBtn:SetPoint("BOTTOMLEFT", 16, 12)
+            selectBtn:SetText(selectLabel)
+            selectBtn:SetScript("OnClick", function()
+                eb:SetFocus()
+                eb:HighlightText()
+            end)
+
+            local okBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+            okBtn:SetSize(110, 26)
+            okBtn:SetPoint("BOTTOMRIGHT", -16, 12)
+            okBtn:SetText(closeLabel)
+            okBtn:SetScript("OnClick", function() f:Hide() end)
+        end
 
         if UIStyle and UIStyle.ApplyFont then
             UIStyle:ApplyFont(titleText, 2)
@@ -203,9 +248,12 @@ function GLDG:ShowExportDialog(title, text, hint)
     end
 
     exportFrame.titleText:SetText(title or "GuildGreet Export")
-    local defaultHint = "Drücke Strg+C zum Kopieren und füge den Text in Discord (/loot import oder /bank import) ein."
+    local defaultHint = L["Export Hint"] or "Press Ctrl+C to copy the exported data."
     exportFrame.hintText:SetText(hint or defaultHint)
     exportFrame.editBox:SetText(tostring(text or ""))
+    if exportFrame.scrollFrame and exportFrame.scrollFrame.UpdateScrollChildRect then
+        exportFrame.scrollFrame:UpdateScrollChildRect()
+    end
     exportFrame:Show()
     exportFrame.editBox:SetFocus()
     exportFrame.editBox:HighlightText()

@@ -8,7 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Modular Plugin System (`core/GuildGreet-Plugins.lua`, `GUI/Core.lua`, `GuildGreet.lua`, `GuildGreet.toc`)**: Added a public Plugin API (`RegisterPlugin`, `GetPlugin`, `GetPlugins`, `FindPluginBySlash`, `ToJSON`, `ShowExportDialog`) allowing external sub-addons (such as `GuildGreet_GuildBank` and `GuildGreet_LootManager`) to register custom sidebar tabs right above *About*, `/gg <plugin>` slash subcommands, RFC 8259 JSON exports, and a shared Dark-Gold copy modal.
+- **Modular Plugin System (`core/GuildGreet-Plugins.lua`, `GUI/Core.lua`, `GuildGreet.lua`, `GuildGreet.toc`)**: Added a public Plugin API (`RegisterPlugin`, `GetPlugin`, `GetPlugins`, `FindPluginBySlash`, `ToJSON`, `ShowExportDialog`) allowing external sub-addons (such as `GuildGreet_GuildBank` and `GuildGreet_LootManager`) to register custom sidebar tabs right above *About*, `/gg <plugin>` slash subcommands, RFC 8259 JSON exports (with full `0x00–0x1F` control-character escaping and cycle protection), and a shared localized Dark-Gold & ElvUI-skinned copy modal.
+
+### Fixed
+- **Plugin Slash Dispatch & Late-Loaded Sidebar Tabs (`GuildGreet.lua`, `GUI/Core.lua`, `core/GuildGreet-Plugins.lua`)**: Fixed `/gg <plugin>` calling the nonexistent `ToggleConfig` instead of `ToggleConfigWindow(plug.id)`, dynamically created/re-laid out sidebar buttons when plugins register after the config window has already been built, localized `ShowExportDialog` strings with `UIStyle` / ElvUI skinning and scroll-rect refresh, and added cycle & control-character guards to `ToJSON`.
 
 ## [13.3.1] - 2026-12-16
 

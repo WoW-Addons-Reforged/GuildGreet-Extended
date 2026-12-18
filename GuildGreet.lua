@@ -1533,8 +1533,8 @@ function GLDG:SlashHandler(msg)
 		if plug then
 			if plug.onSlash then
 				plug.onSlash(rest or "")
-			elseif self.ToggleConfig then
-				self:ToggleConfig(plug.id)
+			elseif self.ToggleConfigWindow then
+				self:ToggleConfigWindow(plug.id)
 			end
 			return
 		end
