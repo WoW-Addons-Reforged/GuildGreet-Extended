@@ -1526,6 +1526,19 @@ end
 -- _10_ Slash Handler --
 ------------------------
 function GLDG:SlashHandler(msg)
+	local trimmed = strtrim and strtrim(msg or "") or tostring(msg or "")
+	local cmd, rest = trimmed:match("^(%S+)%s*(.*)$")
+	if cmd and self.FindPluginBySlash then
+		local plug = self:FindPluginBySlash(cmd)
+		if plug then
+			if plug.onSlash then
+				plug.onSlash(rest or "")
+			elseif self.ToggleConfig then
+				self:ToggleConfig(plug.id)
+			end
+			return
+		end
+	end
 	GLDG.Utils:SlashHandler(msg)
 end
 

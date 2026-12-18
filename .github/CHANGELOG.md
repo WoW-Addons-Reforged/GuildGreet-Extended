@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Modular Plugin System (`core/GuildGreet-Plugins.lua`, `GUI/Core.lua`, `GuildGreet.lua`, `GuildGreet.toc`)**: Added a public Plugin API (`RegisterPlugin`, `GetPlugin`, `GetPlugins`, `FindPluginBySlash`, `ToJSON`, `ShowExportDialog`) allowing external sub-addons (such as `GuildGreet_GuildBank` and `GuildGreet_LootManager`) to register custom sidebar tabs right above *About*, `/gg <plugin>` slash subcommands, RFC 8259 JSON exports, and a shared Dark-Gold copy modal.
+
 ## [13.3.1] - 2026-12-16
 
 ### Added

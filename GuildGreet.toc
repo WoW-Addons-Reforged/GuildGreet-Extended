@@ -3,7 +3,7 @@
 ## Title: GuildGreet-Extended
 ## Notes: Advanced guild greeting system with automated welcome messages, player tracking, and modular architecture
 ## Author: gOOvER
-## Version: 13.3.1
+## Version: 13.4.0
 ## IconTexture: Interface\Icons\Achievement_GuildPerk_EverybodysFriend
 ## AddonCompartmentFunc: GuildGreet_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: GuildGreet_OnAddonCompartmentEnter
@@ -33,6 +33,7 @@ core\libs.xml
 
 # Core Lua file (loaded AFTER libraries are available)
 GuildGreet.lua
+core\GuildGreet-Plugins.lua
 
 # Modern Dark-Slate & Gold GUI Modules
 GUI\UIStyle.lua

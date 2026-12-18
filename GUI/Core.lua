@@ -80,6 +80,20 @@ local CATEGORIES = {
     },
 }
 
+function GLDG:RegisterSidebarCategory(cat)
+    if type(cat) ~= "table" or not cat.id then return end
+    for i, existing in ipairs(CATEGORIES) do
+        if existing.id == cat.id then
+            CATEGORIES[i] = cat
+            return
+        end
+    end
+    -- Insert plugin tabs right above "about"
+    local insertPos = #CATEGORIES
+    if insertPos < 1 then insertPos = 1 end
+    table.insert(CATEGORIES, insertPos, cat)
+end
+
 local function UpdateSidebarStats()
     if not sidebarStatsText then return end
     UIStyle:ApplyFont(sidebarStatsText, -1)
@@ -688,6 +702,22 @@ function GLDG:SelectTab(tab)
     if tab ~= "colour" and self.HideColourTabPanel then self:HideColourTabPanel() end
     if tab ~= "profiles" and self.HideProfilesTabPanel then self:HideProfilesTabPanel() end
     if tab ~= "about" and self.HideAboutTabPanel then self:HideAboutTabPanel() end
+
+    -- Hide inactive plugin panels
+    if self.Plugins then
+        for pid, plug in pairs(self.Plugins) do
+            if pid ~= tab and plug.onHide then
+                plug.onHide()
+            end
+        end
+    end
+
+    -- Mount registered plugin tab panel if active
+    local activePlugin = self.GetPlugin and self:GetPlugin(tab)
+    if activePlugin and activePlugin.onShow then
+        activePlugin.onShow(contentHost)
+        return
+    end
 
     -- Mount native Dark-Slate & Gold tab panels directly
     if tab == "players" and self.ShowPlayersTabPanel then

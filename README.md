@@ -70,6 +70,9 @@ Supports **all World of Warcraft flavors** from a single unified codebase:
 - **Segmented Colour Studio (`Colours`)**: Customize chat and greeting queue colors across `Guild`, `Friends`, and `Channel` scopes with `#RRGGBB` swatch cards and a localized live preview.
 - **AceDB-3.0 Profile Manager (`Profiles`)**: Switch, reset, copy, or delete profiles, or create new profiles in one click using **Character**, **Guild**, or **Class** quick presets.
 
+### 🧩 Modular Plugin System (`v13.4.0+`)
+- **Sub-Addon API (`core/GuildGreet-Plugins.lua`)**: External WoW sub-addons declaring `## Dependencies: GuildGreet` (such as `GuildGreet_GuildBank` and `GuildGreet_LootManager`) can register their own Dark-Gold sidebar tabs via `GLDG:RegisterPlugin(id, def)`, receive `/gg <plugin>` slash commands, and reuse the built-in RFC 8259 JSON serializer (`GLDG:ToJSON`) and copyable export dialog (`GLDG:ShowExportDialog`).
+
 ---
 
 ## 🔤 Message Placeholders & Filters
