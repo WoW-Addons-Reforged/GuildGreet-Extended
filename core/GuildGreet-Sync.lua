@@ -241,6 +241,16 @@ function GLDG:GetEffectiveTags(p)
     return ""
 end
 
+function GLDG:GetEffectiveTagList(p)
+    local raw = self:GetEffectiveTags(p)
+    local out = {}
+    for token in tostring(raw or ""):gmatch("[^,;]+") do
+        local t = trim(token)
+        if t ~= "" then out[#out + 1] = t end
+    end
+    return out
+end
+
 function GLDG:SetFamilyTags(charName, tagStr)
     local norm = normalizeTags(tagStr)
     local now = time()
@@ -248,6 +258,40 @@ function GLDG:SetFamilyTags(charName, tagStr)
         p.tags = norm ~= "" and norm or nil
         p.syncUpdatedAt = now
     end)
+end
+
+function GLDG:AddFamilyTag(charName, tag)
+    local clean = trim(tag):gsub("[,;]", "")
+    if clean == "" then return false end
+    local _, p = findDataChar(charName)
+    if not p then return false end
+    local list = self:GetEffectiveTagList(p)
+    local lk = string.lower(clean)
+    for _, existing in ipairs(list) do
+        if string.lower(existing) == lk then
+            return false
+        end
+    end
+    list[#list + 1] = clean
+    self:SetFamilyTags(charName, table.concat(list, ", "))
+    self:BroadcastPlayerSync(charName)
+    return true
+end
+
+function GLDG:RemoveFamilyTag(charName, tag)
+    local lk = string.lower(trim(tag))
+    local _, p = findDataChar(charName)
+    if not p then return false end
+    local list = self:GetEffectiveTagList(p)
+    local kept = {}
+    for _, existing in ipairs(list) do
+        if string.lower(existing) ~= lk then
+            kept[#kept + 1] = existing
+        end
+    end
+    self:SetFamilyTags(charName, table.concat(kept, ", "))
+    self:BroadcastPlayerSync(charName)
+    return true
 end
 
 ------------------------------------------------------------

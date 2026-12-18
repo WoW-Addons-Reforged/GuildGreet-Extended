@@ -724,20 +724,9 @@ local function EnsureEditPopup()
     noteInput:SetPoint("RIGHT", infoBox, "RIGHT", 0, 0)
     popup.noteInput = noteInput
 
-    -- Form Section: 3. Player Tags (left) + Join Date (right)
-    local tagsLbl = popup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    tagsLbl:SetPoint("TOPLEFT", mainDropBtn, "BOTTOMLEFT", 2, -10)
-    tagsLbl:SetTextColor(unpack(UIStyle.Colors.gold))
-    tagsLbl:SetText(L["Player Tags"] or "Spieler-Tags (Tank, Healer, Crafter...)")
-    popup.tagsLbl = tagsLbl
-
-    local tagsInput = CreateStyledEditBox(popup, 26, "Tank, Healer, Crafter...")
-    tagsInput:SetPoint("TOPLEFT", tagsLbl, "BOTTOMLEFT", -2, -4)
-    tagsInput:SetWidth(248)
-    popup.tagsInput = tagsInput
-
+    -- Form Section: 3. Join Date (left) + Birthday (right)
     local joinLbl = popup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    joinLbl:SetPoint("TOPLEFT", mainDropBtn, "BOTTOMLEFT", 264, -10)
+    joinLbl:SetPoint("TOPLEFT", mainDropBtn, "BOTTOMLEFT", 2, -10)
     joinLbl:SetTextColor(unpack(UIStyle.Colors.gold))
     joinLbl:SetText(L["Join Date"] or "Beitrittsdatum")
     popup.joinLbl = joinLbl
@@ -745,11 +734,11 @@ local function EnsureEditPopup()
     local joinPlaceholder = (GetLocale and GetLocale() == "deDE") and "TT.MM.JJJJ" or "DD.MM.YYYY"
     local joinInput = CreateStyledEditBox(popup, 26, joinPlaceholder)
     joinInput:SetPoint("TOPLEFT", joinLbl, "BOTTOMLEFT", -2, -4)
-    joinInput:SetWidth(120)
+    joinInput:SetWidth(248)
     popup.joinInput = joinInput
 
     local bdayLbl = popup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    bdayLbl:SetPoint("LEFT", joinLbl, "LEFT", 128, 0)
+    bdayLbl:SetPoint("TOPLEFT", mainDropBtn, "BOTTOMLEFT", 264, -10)
     bdayLbl:SetTextColor(unpack(UIStyle.Colors.gold))
     bdayLbl:SetText(L["Birthday"] or "Geburtstag")
     popup.bdayLbl = bdayLbl
@@ -760,10 +749,79 @@ local function EnsureEditPopup()
     bdayInput:SetPoint("RIGHT", infoBox, "RIGHT", 0, 0)
     popup.bdayInput = bdayInput
 
+    -- Form Section: 4. Interactive Single-Tag Chip Editor
+    local tagsLbl = popup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    tagsLbl:SetPoint("TOPLEFT", joinInput, "BOTTOMLEFT", 2, -10)
+    tagsLbl:SetTextColor(unpack(UIStyle.Colors.gold))
+    tagsLbl:SetText(L["Player Tags"] or "Spieler-Tags")
+    popup.tagsLbl = tagsLbl
+
+    local tagInput = CreateStyledEditBox(popup, 24, (GetLocale and GetLocale() == "deDE") and "Neuer Tag..." or "Add tag...")
+    tagInput:SetPoint("TOPLEFT", tagsLbl, "BOTTOMLEFT", -2, -4)
+    tagInput:SetWidth(130)
+    popup.tagInput = tagInput
+
+    local addTagBtn = UIStyle:CreateButton(popup, "+", 28, 24, function()
+        local val = strtrim(tagInput:GetText() or "")
+        if val ~= "" and editingPlayer and GLDG.AddFamilyTag then
+            GLDG:AddFamilyTag(editingPlayer, val)
+            tagInput:SetText("")
+            tagInput._syncPlaceholder()
+            RefreshEditPopup()
+        end
+    end, true)
+    addTagBtn:SetPoint("LEFT", tagInput, "RIGHT", 4, 0)
+    popup.addTagBtn = addTagBtn
+
+    tagInput:SetScript("OnEnterPressed", function(selfBox)
+        local val = strtrim(selfBox:GetText() or "")
+        if val ~= "" and editingPlayer and GLDG.AddFamilyTag then
+            GLDG:AddFamilyTag(editingPlayer, val)
+            selfBox:SetText("")
+            selfBox._syncPlaceholder()
+            RefreshEditPopup()
+        end
+        selfBox:ClearFocus()
+    end)
+
+    -- Quick preset tag chips
+    popup.presetTagBtns = {}
+    local presets = { "Tank", "Healer", "DPS", "Raidlead", "Crafter", "AFK" }
+    local prevPreset = addTagBtn
+    for _, presetName in ipairs(presets) do
+        local pBtn = UIStyle:CreateButton(popup, presetName, 44, 22, function()
+            if not editingPlayer then return end
+            local pObj = GLDG_DataChar and GLDG_DataChar[editingPlayer]
+            local curList = GLDG.GetEffectiveTagList and GLDG:GetEffectiveTagList(pObj) or {}
+            local hasIt = false
+            for _, t in ipairs(curList) do
+                if string.lower(t) == string.lower(presetName) then hasIt = true; break end
+            end
+            if hasIt and GLDG.RemoveFamilyTag then
+                GLDG:RemoveFamilyTag(editingPlayer, presetName)
+            elseif GLDG.AddFamilyTag then
+                GLDG:AddFamilyTag(editingPlayer, presetName)
+            end
+            RefreshEditPopup()
+        end, false)
+        pBtn:SetPoint("LEFT", prevPreset, "RIGHT", 4, 0)
+        pBtn._presetName = presetName
+        popup.presetTagBtns[#popup.presetTagBtns + 1] = pBtn
+        prevPreset = pBtn
+    end
+
+    -- Active custom/assigned tags strip (click any chip to remove)
+    local activeTagsBar = CreateFrame("Frame", nil, popup)
+    activeTagsBar:SetHeight(24)
+    activeTagsBar:SetPoint("TOPLEFT", tagInput, "BOTTOMLEFT", 0, -5)
+    activeTagsBar:SetPoint("RIGHT", infoBox, "RIGHT", 0, 0)
+    popup.activeTagsBar = activeTagsBar
+    popup.activeTagChips = {}
+
     -- Quick Action Buttons Bar (Main / Ignore / Greet / Remove)
     local actionBar = CreateFrame("Frame", nil, popup)
     actionBar:SetHeight(32)
-    actionBar:SetPoint("TOPLEFT", tagsInput, "BOTTOMLEFT", 0, -12)
+    actionBar:SetPoint("TOPLEFT", activeTagsBar, "BOTTOMLEFT", 0, -8)
     actionBar:SetPoint("RIGHT", infoBox, "RIGHT", 0, 0)
     popup.actionBar = actionBar
 
@@ -836,9 +894,12 @@ local function EnsureEditPopup()
         local noteVal = strtrim(noteInput:GetText() or "")
         p.note = (noteVal ~= "") and noteVal or nil
 
-        -- 4. Save Tags & Join Date across Main + Alts and broadcast Guild Sync
-        if GLDG.SetFamilyTags then
-            GLDG:SetFamilyTags(editingPlayer, tagsInput:GetText() or "")
+        -- 4. Save any pending single tag, Join Date & Birthday across Main + Alts and broadcast Guild Sync
+        local pendingTag = tagInput and strtrim(tagInput:GetText() or "") or ""
+        if pendingTag ~= "" and GLDG.AddFamilyTag then
+            GLDG:AddFamilyTag(editingPlayer, pendingTag)
+            tagInput:SetText("")
+            tagInput._syncPlaceholder()
         end
         if GLDG.SetFamilyJoinDate then
             GLDG:SetFamilyJoinDate(editingPlayer, joinInput:GetText() or "")
@@ -884,8 +945,8 @@ RefreshEditPopup = function()
 
     local p = GLDG_DataChar[editingPlayer]
     local fontSize = UIStyle:GetFontSize()
-    local popupW = math.max(540, 500 + math.max(0, fontSize - 12) * 26)
-    local popupH = math.max(455, 435 + math.max(0, fontSize - 12) * 18)
+    local popupW = math.max(580, 540 + math.max(0, fontSize - 12) * 26)
+    local popupH = math.max(520, 495 + math.max(0, fontSize - 12) * 18)
     editPopup:SetSize(popupW, popupH)
 
     ApplyClassIcon(editPopup.classIcon, p.enClass)
@@ -901,7 +962,7 @@ RefreshEditPopup = function()
     UIStyle:ApplyFont(editPopup.mainDropBtn.label, 0)
     if editPopup.tagsLbl then UIStyle:ApplyFont(editPopup.tagsLbl, 0) end
     if editPopup.joinLbl then UIStyle:ApplyFont(editPopup.joinLbl, 0) end
-    if editPopup.tagsInput then UIStyle:ApplyFont(editPopup.tagsInput, 0) end
+    if editPopup.tagInput then UIStyle:ApplyFont(editPopup.tagInput, 0) end
     if editPopup.joinInput then UIStyle:ApplyFont(editPopup.joinInput, 0) end
     if editPopup.bdayLbl then UIStyle:ApplyFont(editPopup.bdayLbl, 0) end
     if editPopup.bdayInput then UIStyle:ApplyFont(editPopup.bdayInput, 0) end
@@ -946,10 +1007,6 @@ RefreshEditPopup = function()
     editPopup.noteInput:SetText(p.note or "")
     editPopup.noteInput._syncPlaceholder()
 
-    if editPopup.tagsInput then
-        editPopup.tagsInput:SetText((GLDG.GetEffectiveTags and GLDG:GetEffectiveTags(p)) or "")
-        editPopup.tagsInput._syncPlaceholder()
-    end
     if editPopup.joinInput then
         editPopup.joinInput:SetText((GLDG.GetEffectiveJoinDate and GLDG:GetEffectiveJoinDate(p)) or "")
         editPopup.joinInput._syncPlaceholder()
@@ -959,23 +1016,57 @@ RefreshEditPopup = function()
         editPopup.bdayInput._syncPlaceholder()
     end
 
+    -- Refresh interactive Tag Chips
+    local curTags = GLDG.GetEffectiveTagList and GLDG:GetEffectiveTagList(p) or {}
+    local tagSet = {}
+    for _, t in ipairs(curTags) do tagSet[string.lower(t)] = true end
+    for _, pBtn in ipairs(editPopup.presetTagBtns or {}) do
+        local isOn = tagSet[string.lower(pBtn._presetName or "")] and true or false
+        pBtn._isAccent = isOn
+        UIStyle:ApplyBox(
+            pBtn,
+            isOn and UIStyle.Colors.bgRowActive or UIStyle.Colors.bgRow,
+            isOn and UIStyle.Colors.borderHighlight or UIStyle.Colors.border
+        )
+        if pBtn.label then
+            if isOn then pBtn.label:SetTextColor(unpack(UIStyle.Colors.gold))
+            else pBtn.label:SetTextColor(unpack(UIStyle.Colors.textLight)) end
+        end
+    end
+    for _, ch in ipairs(editPopup.activeTagChips or {}) do ch:Hide() end
+    local prevChip = nil
+    for idx, tName in ipairs(curTags) do
+        local chip = editPopup.activeTagChips[idx]
+        if not chip then
+            chip = UIStyle:CreateButton(editPopup.activeTagsBar, "", 48, 20, nil, true)
+            editPopup.activeTagChips[idx] = chip
+        end
+        chip:SetText(tName .. " ×")
+        chip:ClearAllPoints()
+        if not prevChip then
+            chip:SetPoint("LEFT", editPopup.activeTagsBar, "LEFT", 0, 0)
+        else
+            chip:SetPoint("LEFT", prevChip, "RIGHT", 4, 0)
+        end
+        chip:SetScript("OnClick", function()
+            if editingPlayer and GLDG.RemoveFamilyTag then
+                GLDG:RemoveFamilyTag(editingPlayer, tName)
+                RefreshEditPopup()
+            end
+        end)
+        chip:Show()
+        prevChip = chip
+    end
+
     -- Main Assignment Dropdown
     local halfW = math.floor((popupW - 38) * 0.50)
     editPopup.mainDropBtn:SetWidth(halfW)
     editPopup.noteLbl:ClearAllPoints()
     editPopup.noteLbl:SetPoint("TOPLEFT", editPopup.aliasInput, "BOTTOMLEFT", halfW + 14, -12)
-    if editPopup.tagsInput and editPopup.joinLbl then
-        editPopup.tagsInput:SetWidth(halfW)
-        editPopup.joinLbl:ClearAllPoints()
-        editPopup.joinLbl:SetPoint("TOPLEFT", editPopup.mainDropBtn, "BOTTOMLEFT", halfW + 14, -10)
-        local joinW = math.floor((halfW - 8) * 0.56)
-        if editPopup.joinInput then
-            editPopup.joinInput:SetWidth(joinW)
-        end
-        if editPopup.bdayLbl then
-            editPopup.bdayLbl:ClearAllPoints()
-            editPopup.bdayLbl:SetPoint("LEFT", editPopup.joinLbl, "LEFT", joinW + 8, 0)
-        end
+    if editPopup.joinInput and editPopup.bdayLbl then
+        editPopup.joinInput:SetWidth(halfW)
+        editPopup.bdayLbl:ClearAllPoints()
+        editPopup.bdayLbl:SetPoint("TOPLEFT", editPopup.mainDropBtn, "BOTTOMLEFT", halfW + 14, -10)
     end
 
     local mainItems = GetMainsDropdownItems(editingPlayer)
