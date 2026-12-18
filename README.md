@@ -70,8 +70,11 @@ Supports **all World of Warcraft flavors** from a single unified codebase:
 - **Segmented Colour Studio (`Colours`)**: Customize chat and greeting queue colors across `Guild`, `Friends`, and `Channel` scopes with `#RRGGBB` swatch cards and a localized live preview.
 - **AceDB-3.0 Profile Manager (`Profiles`)**: Switch, reset, copy, or delete profiles, or create new profiles in one click using **Character**, **Guild**, or **Class** quick presets.
 
-### 🧩 Modular Plugin System (`v13.4.0+`)
-- **Sub-Addon API (`core/GuildGreet-Plugins.lua`)**: External WoW sub-addons declaring `## Dependencies: GuildGreet` (such as `GuildGreet_GuildBank` and `GuildGreet_LootManager`) can register their own Dark-Gold sidebar tabs via `GLDG:RegisterPlugin(id, def)`, receive `/gg <plugin>` slash commands, and reuse the built-in RFC 8259 JSON serializer (`GLDG:ToJSON`) and copyable export dialog (`GLDG:ShowExportDialog`).
+### 🧩 Modular Plugin System & Guild Leadership Suite (`v13.4.0+`)
+- **Sub-Addon API (`core/GuildGreet-Plugins.lua`)**: External WoW sub-addons declaring `## Dependencies: GuildGreet` (such as `GuildGreet_Etana`) can register their own Dark-Gold sidebar tabs via `GLDG:RegisterPlugin(id, def)`, receive `/gg <plugin>` slash commands, and reuse the built-in RFC 8259 JSON serializer (`GLDG:ToJSON`) and copyable export dialog (`GLDG:ShowExportDialog`).
+- **Guild Sync (`AceComm-3.0`) & Trusted Rank Permissions**: Synchronize Main/Alt links, aliases, custom notes, player tags, join dates, and birthdays across guildmates — with configurable rank permissions (e.g., Guild Master / Officers only).
+- **Synced Guild Ban List, Former Member GUID Archive & Name-Change Detection**: Maintain a guild-wide ban list with instant rejoin/group alerts, archive leaving members by GUID to detect name changes on rejoin, and track promotion history automatically.
+- **Account-Aware Inactivity Checker, Unit Tooltips, Login Digest & LDB DataText**: Check `>30d`/`>60d` inactivity per Account (Main + all Alts), display GuildGreet details directly in player mouseover tooltips, view offline changes/anniversaries/birthdays in the Login Digest modal, and show live `Online / Queue` stats in ElvUI DataTexts or TitanPanel.
 
 ---
 

@@ -775,6 +775,46 @@ local function BuildOtherSubTab(scroll)
     end)
     syncGroup:AddChild(syncToggle)
 
+    local rankDrop = AceGUI:Create("Dropdown")
+    rankDrop:SetLabel(L["Trusted Sync Rank"] or "Trusted Sync Rank")
+    rankDrop:SetList({
+        [9] = L["All Ranks"] or "All Ranks",
+        [0] = L["Guild Master only (Rank 0)"] or "Guild Master only (Rank 0)",
+        [1] = L["Ranks 0 - 1"] or "Ranks 0 - 1",
+        [2] = L["Ranks 0 - 2 (Officers)"] or "Ranks 0 - 2 (Officers)",
+        [3] = L["Ranks 0 - 3"] or "Ranks 0 - 3",
+    }, { 9, 0, 1, 2, 3 })
+    rankDrop:SetValue(GLDG.GetSyncMaxRank and GLDG:GetSyncMaxRank() or 9)
+    rankDrop:SetWidth(240)
+    rankDrop:SetCallback("OnValueChanged", function(_, _, val)
+        if GLDG.db and GLDG.db.profile then
+            GLDG.db.profile.guildSyncMaxRank = tonumber(val) or 9
+        end
+    end)
+    syncGroup:AddChild(rankDrop)
+
+    local tooltipToggle = AceGUI:Create("CheckBox")
+    tooltipToggle:SetLabel(L["Show GuildGreet details in player tooltips"] or "Show GuildGreet details in player tooltips")
+    tooltipToggle:SetValue(not (GLDG.db and GLDG.db.profile and GLDG.db.profile.enhanceUnitTooltip == false))
+    tooltipToggle:SetFullWidth(true)
+    tooltipToggle:SetCallback("OnValueChanged", function(_, _, val)
+        if GLDG.db and GLDG.db.profile then
+            GLDG.db.profile.enhanceUnitTooltip = val and true or false
+        end
+    end)
+    syncGroup:AddChild(tooltipToggle)
+
+    local groupAlertToggle = AceGUI:Create("CheckBox")
+    groupAlertToggle:SetLabel(L["Alert when former or banned guild members join your group/raid"] or "Alert when former or banned guild members join your group/raid")
+    groupAlertToggle:SetValue(not (GLDG.db and GLDG.db.profile and GLDG.db.profile.groupInsightAlerts == false))
+    groupAlertToggle:SetFullWidth(true)
+    groupAlertToggle:SetCallback("OnValueChanged", function(_, _, val)
+        if GLDG.db and GLDG.db.profile then
+            GLDG.db.profile.groupInsightAlerts = val and true or false
+        end
+    end)
+    syncGroup:AddChild(groupAlertToggle)
+
     local syncNowBtn = AceGUI:Create("Button")
     syncNowBtn:SetText(L["Sync Guild Now"] or "Sync Guild Now")
     syncNowBtn:SetWidth(180)
@@ -791,6 +831,87 @@ local function BuildOtherSubTab(scroll)
         if GLDG.ShowLoginDigest then GLDG:ShowLoginDigest() end
     end)
     syncGroup:AddChild(digestBtn)
+
+    -- Guild Ban List & Former Members Archive Group
+    local banGroup = AceGUI:Create("InlineGroup")
+    banGroup:SetTitle(L["Guild Ban List & Former Members"] or "Guild Ban List & Former Members")
+    banGroup:SetFullWidth(true)
+    banGroup:SetLayout("Flow")
+    scroll:AddChild(banGroup)
+
+    local banNameBox = AceGUI:Create("EditBox")
+    banNameBox:SetLabel(L["Player Name"] or "Player Name")
+    banNameBox:SetWidth(170)
+    banNameBox:DisableButton(true)
+    banGroup:AddChild(banNameBox)
+
+    local banReasonBox = AceGUI:Create("EditBox")
+    banReasonBox:SetLabel(L["Ban Reason"] or "Ban Reason")
+    banReasonBox:SetWidth(240)
+    banReasonBox:DisableButton(true)
+    banGroup:AddChild(banReasonBox)
+
+    local addBanBtn = AceGUI:Create("Button")
+    addBanBtn:SetText(L["Add Ban"] or "Add Ban")
+    addBanBtn:SetWidth(120)
+    addBanBtn:SetCallback("OnClick", function()
+        local who = banNameBox:GetText() or ""
+        local why = banReasonBox:GetText() or ""
+        if GLDG.AddGuildBan and GLDG:AddGuildBan(who, why) then
+            banNameBox:SetText("")
+            banReasonBox:SetText("")
+            DEFAULT_CHAT_FRAME:AddMessage("|cffd9b54a[GuildGreet]|r " .. string.format(L["Added %s to guild ban list."] or "Added %s to guild ban list.", who))
+            GLDG:RefreshConfigUI()
+        end
+    end)
+    banGroup:AddChild(addBanBtn)
+
+    local viewBansBtn = AceGUI:Create("Button")
+    viewBansBtn:SetText(L["View Ban List"] or "View Ban List")
+    viewBansBtn:SetWidth(160)
+    viewBansBtn:SetCallback("OnClick", function()
+        local list = GLDG.GetBanList and GLDG:GetBanList() or {}
+        local lines = {}
+        for _, b in ipairs(list) do
+            lines[#lines + 1] = string.format("|cffff5555%s|r — %s (%s, by %s)", b.name or "?", b.reason or "-", b.date or "", b.bannedBy or "?")
+        end
+        if #lines == 0 then lines[1] = L["Ban list is empty."] or "Ban list is empty." end
+        if GLDG.ShowLoginDigest then GLDG:ShowLoginDigest(L["View Ban List"] or "Guild Ban List", lines) end
+    end)
+    banGroup:AddChild(viewBansBtn)
+
+    local viewFormerBtn = AceGUI:Create("Button")
+    viewFormerBtn:SetText(L["View Former Members"] or "View Former Members")
+    viewFormerBtn:SetWidth(180)
+    viewFormerBtn:SetCallback("OnClick", function()
+        local list = GLDG.GetFormerMembersList and GLDG:GetFormerMembersList() or {}
+        local lines = {}
+        for _, f in ipairs(list) do
+            lines[#lines + 1] = string.format("|cff60a5fa%s|r — Lvl %d, %s (left %s)", f.name or "?", f.level or 0, f.lastRank or "", f.leftDate or "?")
+        end
+        if #lines == 0 then lines[1] = L["No former members archived yet."] or "No former members archived yet." end
+        if GLDG.ShowLoginDigest then GLDG:ShowLoginDigest(L["View Former Members"] or "Former Members Archive", lines) end
+    end)
+    banGroup:AddChild(viewFormerBtn)
+
+    local banList = GLDG.GetBanList and GLDG:GetBanList() or {}
+    if #banList > 0 then
+        local rmDrop = AceGUI:Create("Dropdown")
+        rmDrop:SetLabel(L["Remove Ban"] or "Remove Ban")
+        local items = {}
+        for _, b in ipairs(banList) do
+            items[b.name] = b.name .. " (" .. (b.reason or "-") .. ")"
+        end
+        rmDrop:SetList(items)
+        rmDrop:SetWidth(240)
+        rmDrop:SetCallback("OnValueChanged", function(_, _, val)
+            if val and GLDG.RemoveGuildBan and GLDG:RemoveGuildBan(val) then
+                DEFAULT_CHAT_FRAME:AddMessage("|cffd9b54a[GuildGreet]|r " .. string.format(L["Removed %s from guild ban list."] or "Removed %s from guild ban list.", val))
+                GLDG:RefreshConfigUI()
+            end
+        end)
+        banGroup:AddChild(rmDrop)
+    end
 end
 
 function GLDG:CreateSettingsTab(container)

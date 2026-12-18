@@ -744,8 +744,19 @@ local function EnsureEditPopup()
 
     local joinInput = CreateStyledEditBox(popup, 26, "YYYY-MM-DD")
     joinInput:SetPoint("TOPLEFT", joinLbl, "BOTTOMLEFT", -2, -4)
-    joinInput:SetPoint("RIGHT", infoBox, "RIGHT", 0, 0)
+    joinInput:SetWidth(124)
     popup.joinInput = joinInput
+
+    local bdayLbl = popup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    bdayLbl:SetPoint("LEFT", joinLbl, "LEFT", 132, 0)
+    bdayLbl:SetTextColor(unpack(UIStyle.Colors.gold))
+    bdayLbl:SetText(L["Birthday"] or "Geburtstag")
+    popup.bdayLbl = bdayLbl
+
+    local bdayInput = CreateStyledEditBox(popup, 26, "DD.MM")
+    bdayInput:SetPoint("TOPLEFT", bdayLbl, "BOTTOMLEFT", -2, -4)
+    bdayInput:SetPoint("RIGHT", infoBox, "RIGHT", 0, 0)
+    popup.bdayInput = bdayInput
 
     -- Quick Action Buttons Bar (Main / Ignore / Greet / Remove)
     local actionBar = CreateFrame("Frame", nil, popup)
@@ -830,6 +841,9 @@ local function EnsureEditPopup()
         if GLDG.SetFamilyJoinDate then
             GLDG:SetFamilyJoinDate(editingPlayer, joinInput:GetText() or "")
         end
+        if GLDG.SetFamilyBirthday and bdayInput then
+            GLDG:SetFamilyBirthday(editingPlayer, bdayInput:GetText() or "")
+        end
         p.syncUpdatedAt = time()
         if GLDG.BroadcastPlayerSync then
             GLDG:BroadcastPlayerSync(editingPlayer)
@@ -887,6 +901,8 @@ RefreshEditPopup = function()
     if editPopup.joinLbl then UIStyle:ApplyFont(editPopup.joinLbl, 0) end
     if editPopup.tagsInput then UIStyle:ApplyFont(editPopup.tagsInput, 0) end
     if editPopup.joinInput then UIStyle:ApplyFont(editPopup.joinInput, 0) end
+    if editPopup.bdayLbl then UIStyle:ApplyFont(editPopup.bdayLbl, 0) end
+    if editPopup.bdayInput then UIStyle:ApplyFont(editPopup.bdayInput, 0) end
 
     local cHex = GetClassHex(p.enClass)
     local shortName = Ambiguate(editingPlayer)
@@ -935,6 +951,10 @@ RefreshEditPopup = function()
     if editPopup.joinInput then
         editPopup.joinInput:SetText((GLDG.GetEffectiveJoinDate and GLDG:GetEffectiveJoinDate(p)) or "")
         editPopup.joinInput._syncPlaceholder()
+    end
+    if editPopup.bdayInput then
+        editPopup.bdayInput:SetText((GLDG.GetEffectiveBirthday and GLDG:GetEffectiveBirthday(p)) or "")
+        editPopup.bdayInput._syncPlaceholder()
     end
 
     -- Main Assignment Dropdown
@@ -1234,6 +1254,18 @@ local function CreatePlayerRow(parent, idx)
             local effJoin = GLDG.GetEffectiveJoinDate and GLDG:GetEffectiveJoinDate(p) or ""
             if effJoin ~= "" then
                 GameTooltip:AddDoubleLine(L["Join Date"] or "Beitrittsdatum", effJoin, 0.85, 0.71, 0.29, 0.78, 0.85, 0.92)
+            end
+            local effBday = GLDG.GetEffectiveBirthday and GLDG:GetEffectiveBirthday(p) or ""
+            if effBday ~= "" then
+                GameTooltip:AddDoubleLine(L["Birthday"] or "Geburtstag", effBday, 0.85, 0.71, 0.29, 0.45, 0.95, 0.55)
+            end
+            local lastPromo = GLDG.GetLastPromotionText and GLDG:GetLastPromotionText(p) or ""
+            if lastPromo ~= "" then
+                GameTooltip:AddDoubleLine(L["Last Promotion"] or "Letzte Beförderung", lastPromo, 0.85, 0.71, 0.29, 0.95, 0.85, 0.45)
+            end
+            local ban = GLDG.GetBanEntry and GLDG:GetBanEntry(selfRow.playerName, p.guid) or nil
+            if ban then
+                GameTooltip:AddDoubleLine("|cffff4444" .. (L["Banned"] or "Gebannt") .. "|r", ban.reason or "-", 1, 0.3, 0.3, 1, 0.6, 0.6)
             end
             GameTooltip:AddLine(" ")
             GameTooltip:AddLine("|cff4cd973" .. (L["Left-Click"] or "Linksklick") .. ":|r " .. (L["Edit player"] or "Spieler bearbeiten"), 0.85, 0.85, 0.85)
