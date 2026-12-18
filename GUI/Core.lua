@@ -119,6 +119,14 @@ function GLDG:RegisterSidebarCategory(cat)
     end
 end
 
+local ldbDataText = nil
+
+local function UpdateLDBDataText(onlineCount, queueCount)
+    if not ldbDataText then return end
+    local qCol = (queueCount > 0) and "|cff4cd973" or "|cff9499a8"
+    ldbDataText.text = string.format("GG: |cffffd100%d|r | %sQ:%d|r", onlineCount or 0, qCol, queueCount or 0)
+end
+
 local function UpdateSidebarStats()
     if not sidebarStatsText then return end
     UIStyle:ApplyFont(sidebarStatsText, -1)
@@ -144,6 +152,12 @@ local function UpdateSidebarStats()
             queueCount = queueCount + 1
         end
     end
+    local onlineCount = 0
+    if IsInGuild and IsInGuild() and GetNumGuildMembers then
+        local _, numOnline = GetNumGuildMembers()
+        onlineCount = tonumber(numOnline) or 0
+    end
+    UpdateLDBDataText(onlineCount, queueCount)
     local guildLabel = (curGuild ~= "") and curGuild or (L["No Guild"] or L["Guildless"] or "No Guild")
     sidebarStatsText:SetText(string.format(
         "%s%s:|r %s\n%s%s:|r %d (%d %s)\n%s%s:|r %d",
@@ -895,6 +909,29 @@ local function SetupMinimapAndBlizzardOptions()
                 LDBIcon:Register("GuildGreet", dataObj, GLDG.db.profile.minimap)
             end
         end
+
+        -- Dedicated LDB DataText feed for ElvUI DataTexts / TitanPanel / Bazooka
+        ldbDataText = LDB:GetDataObjectByName("GuildGreet DataText") or LDB:NewDataObject("GuildGreet DataText", {
+            type = "data source",
+            label = "GuildGreet",
+            text = "GG: 0 | Q:0",
+            icon = "Interface\\Icons\\Achievement_GuildPerk_EverybodysFriend",
+            OnClick = function(_, button)
+                if button == "RightButton" then
+                    GLDG:ToggleConfigWindow()
+                elseif GLDG_KeyGreet then
+                    GLDG_KeyGreet()
+                else
+                    GLDG:ToggleConfigWindow("players")
+                end
+            end,
+            OnTooltipShow = function(tt)
+                tt:AddLine("|cffd9b54aGuildGreet Extended|r")
+                tt:AddLine("|cff4cd973" .. (L["Left-Click"] or "Left-Click") .. ":|r " .. (L["Greet Guild and Channel"] or "Greet Guild"), 0.9, 0.9, 0.9)
+                tt:AddLine("|cff4cd973" .. (L["Right-Click"] or "Right-Click") .. ":|r " .. (L["Toggle main window"] or "Toggle window"), 0.9, 0.9, 0.9)
+            end,
+        })
+        UpdateLDBDataText(0, 0)
     end
 
     if not GLDG._blizzOptionsPanel then

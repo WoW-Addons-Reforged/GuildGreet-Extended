@@ -242,6 +242,50 @@ RefreshCleanupPanel = function()
                 RefreshCleanupPanel()
             end,
         },
+        {
+            title = L["Account Inactivity (>30d)"] or "Account-Inaktivität (>30 Tage)",
+            desc  = L["Checks Main + all Alts so active players' alts are skipped"] or "Prüft Main + alle Twinks (aktive Accounts werden übersprungen)",
+            btn   = L["Check"] or "Prüfen",
+            disabled = false,
+            onClick = function()
+                local list = GLDG.GetInactiveAccounts and GLDG:GetInactiveAccounts(30) or {}
+                if #list == 0 then
+                    statusBannerText = UIStyle.Hex.green .. (L["No inactive accounts (>30d) found."] or "Keine inaktiven Accounts (>30 Tage) gefunden.") .. "|r"
+                else
+                    statusBannerText = UIStyle.Hex.gold .. string.format(L["Found %d inactive account(s) (>30d)."] or "%d inaktive(r) Account(s) (>30 Tage) gefunden.", #list) .. "|r"
+                    local lines = {}
+                    for _, acc in ipairs(list) do
+                        lines[#lines + 1] = string.format("|cfff87171%s|r — %dd offline (%d Chars, %s)", acc.mainName, acc.minOfflineDays, acc.charCount, acc.rank or "")
+                    end
+                    if GLDG.ShowLoginDigest then
+                        GLDG:ShowLoginDigest(L["Account Inactivity (>30d)"] or "Account-Inaktivität (>30 Tage)", lines)
+                    end
+                end
+                RefreshCleanupPanel()
+            end,
+        },
+        {
+            title = L["Account Inactivity (>60d)"] or "Account-Inaktivität (>60 Tage)",
+            desc  = L["Lists accounts where neither Main nor any Alt logged in for 60+ days"] or "Zeigt Accounts, bei denen Main & Twinks 60+ Tage offline sind",
+            btn   = L["Show"] or "Anzeigen",
+            disabled = false,
+            onClick = function()
+                local list = GLDG.GetInactiveAccounts and GLDG:GetInactiveAccounts(60) or {}
+                if #list == 0 then
+                    statusBannerText = UIStyle.Hex.green .. (L["No inactive accounts (>60d) found."] or "Keine inaktiven Accounts (>60 Tage) gefunden.") .. "|r"
+                else
+                    statusBannerText = UIStyle.Hex.gold .. string.format(L["Found %d inactive account(s) (>60d)."] or "%d inaktive(r) Account(s) (>60 Tage) gefunden.", #list) .. "|r"
+                    local lines = {}
+                    for _, acc in ipairs(list) do
+                        lines[#lines + 1] = string.format("|cfff87171%s|r — %dd offline (%d Chars, %s)", acc.mainName, acc.minOfflineDays, acc.charCount, acc.rank or "")
+                    end
+                    if GLDG.ShowLoginDigest then
+                        GLDG:ShowLoginDigest(L["Account Inactivity (>60d)"] or "Account-Inaktivität (>60 Tage)", lines)
+                    end
+                end
+                RefreshCleanupPanel()
+            end,
+        },
     }
 
     for idx, meta in ipairs(actionMeta) do
@@ -264,7 +308,7 @@ RefreshCleanupPanel = function()
         box.descText:SetText(meta.desc)
     end
 
-    local statusY = -36 - 3 * (actionCardH + 6) - 2
+    local statusY = -36 - 4 * (actionCardH + 6) - 2
     local statusH = math.max(28, fontSize + 14)
     cleanupPanel.statusBox:ClearAllPoints()
     cleanupPanel.statusBox:SetPoint("TOPLEFT", maintCard, "TOPLEFT", 10, statusY)
@@ -446,7 +490,7 @@ local function EnsureCleanupPanel(hostFrame)
     local kpiCard = UIStyle:CreateCard(scrollChild, L["Database Overview"] or "Datenbank-Übersicht")
     panel.kpiCard = kpiCard
     panel.kpiTiles = {}
-    for i = 1, 6 do
+    for i = 1, 8 do
         local tile = CreateFrame("Frame", nil, kpiCard, BackdropTemplateMixin and "BackdropTemplate" or nil)
         UIStyle:ApplyBox(tile, UIStyle.Colors.bgInput, UIStyle.Colors.borderSubtle)
         local numText = tile:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
@@ -464,7 +508,7 @@ local function EnsureCleanupPanel(hostFrame)
     local maintCard = UIStyle:CreateCard(scrollChild, L["Maintenance & Consistency"] or "Wartung & Konsistenzprüfung")
     panel.maintCard = maintCard
     panel.actionBoxes = {}
-    for i = 1, 6 do
+    for i = 1, 8 do
         local box = CreateFrame("Frame", nil, maintCard, BackdropTemplateMixin and "BackdropTemplate" or nil)
         UIStyle:ApplyBox(box, UIStyle.Colors.bgRow, UIStyle.Colors.borderSubtle)
         local actionBtn = UIStyle:CreateButton(box, "", 96, 26, nil, false)

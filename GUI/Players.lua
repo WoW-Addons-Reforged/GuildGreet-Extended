@@ -724,10 +724,33 @@ local function EnsureEditPopup()
     noteInput:SetPoint("RIGHT", infoBox, "RIGHT", 0, 0)
     popup.noteInput = noteInput
 
+    -- Form Section: 3. Player Tags (left) + Join Date (right)
+    local tagsLbl = popup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    tagsLbl:SetPoint("TOPLEFT", mainDropBtn, "BOTTOMLEFT", 2, -10)
+    tagsLbl:SetTextColor(unpack(UIStyle.Colors.gold))
+    tagsLbl:SetText(L["Player Tags"] or "Spieler-Tags (Tank, Healer, Crafter...)")
+    popup.tagsLbl = tagsLbl
+
+    local tagsInput = CreateStyledEditBox(popup, 26, "Tank, Healer, Crafter...")
+    tagsInput:SetPoint("TOPLEFT", tagsLbl, "BOTTOMLEFT", -2, -4)
+    tagsInput:SetWidth(248)
+    popup.tagsInput = tagsInput
+
+    local joinLbl = popup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    joinLbl:SetPoint("TOPLEFT", mainDropBtn, "BOTTOMLEFT", 264, -10)
+    joinLbl:SetTextColor(unpack(UIStyle.Colors.gold))
+    joinLbl:SetText(L["Join Date"] or "Beitrittsdatum (YYYY-MM-DD)")
+    popup.joinLbl = joinLbl
+
+    local joinInput = CreateStyledEditBox(popup, 26, "YYYY-MM-DD")
+    joinInput:SetPoint("TOPLEFT", joinLbl, "BOTTOMLEFT", -2, -4)
+    joinInput:SetPoint("RIGHT", infoBox, "RIGHT", 0, 0)
+    popup.joinInput = joinInput
+
     -- Quick Action Buttons Bar (Main / Ignore / Greet / Remove)
     local actionBar = CreateFrame("Frame", nil, popup)
     actionBar:SetHeight(32)
-    actionBar:SetPoint("TOPLEFT", mainDropBtn, "BOTTOMLEFT", 0, -14)
+    actionBar:SetPoint("TOPLEFT", tagsInput, "BOTTOMLEFT", 0, -12)
     actionBar:SetPoint("RIGHT", infoBox, "RIGHT", 0, 0)
     popup.actionBar = actionBar
 
@@ -800,6 +823,18 @@ local function EnsureEditPopup()
         local noteVal = strtrim(noteInput:GetText() or "")
         p.note = (noteVal ~= "") and noteVal or nil
 
+        -- 4. Save Tags & Join Date across Main + Alts and broadcast Guild Sync
+        if GLDG.SetFamilyTags then
+            GLDG:SetFamilyTags(editingPlayer, tagsInput:GetText() or "")
+        end
+        if GLDG.SetFamilyJoinDate then
+            GLDG:SetFamilyJoinDate(editingPlayer, joinInput:GetText() or "")
+        end
+        p.syncUpdatedAt = time()
+        if GLDG.BroadcastPlayerSync then
+            GLDG:BroadcastPlayerSync(editingPlayer)
+        end
+
         if GLDG.ShowQueue then GLDG:ShowQueue() end
         if closeAfter then
             popup:Hide()
@@ -834,7 +869,7 @@ RefreshEditPopup = function()
     local p = GLDG_DataChar[editingPlayer]
     local fontSize = UIStyle:GetFontSize()
     local popupW = math.max(540, 500 + math.max(0, fontSize - 12) * 26)
-    local popupH = math.max(395, 375 + math.max(0, fontSize - 12) * 18)
+    local popupH = math.max(455, 435 + math.max(0, fontSize - 12) * 18)
     editPopup:SetSize(popupW, popupH)
 
     ApplyClassIcon(editPopup.classIcon, p.enClass)
@@ -848,6 +883,10 @@ RefreshEditPopup = function()
     UIStyle:ApplyFont(editPopup.aliasInput, 0)
     UIStyle:ApplyFont(editPopup.noteInput, 0)
     UIStyle:ApplyFont(editPopup.mainDropBtn.label, 0)
+    if editPopup.tagsLbl then UIStyle:ApplyFont(editPopup.tagsLbl, 0) end
+    if editPopup.joinLbl then UIStyle:ApplyFont(editPopup.joinLbl, 0) end
+    if editPopup.tagsInput then UIStyle:ApplyFont(editPopup.tagsInput, 0) end
+    if editPopup.joinInput then UIStyle:ApplyFont(editPopup.joinInput, 0) end
 
     local cHex = GetClassHex(p.enClass)
     local shortName = Ambiguate(editingPlayer)
@@ -889,11 +928,25 @@ RefreshEditPopup = function()
     editPopup.noteInput:SetText(p.note or "")
     editPopup.noteInput._syncPlaceholder()
 
+    if editPopup.tagsInput then
+        editPopup.tagsInput:SetText((GLDG.GetEffectiveTags and GLDG:GetEffectiveTags(p)) or "")
+        editPopup.tagsInput._syncPlaceholder()
+    end
+    if editPopup.joinInput then
+        editPopup.joinInput:SetText((GLDG.GetEffectiveJoinDate and GLDG:GetEffectiveJoinDate(p)) or "")
+        editPopup.joinInput._syncPlaceholder()
+    end
+
     -- Main Assignment Dropdown
     local halfW = math.floor((popupW - 38) * 0.50)
     editPopup.mainDropBtn:SetWidth(halfW)
     editPopup.noteLbl:ClearAllPoints()
     editPopup.noteLbl:SetPoint("TOPLEFT", editPopup.aliasInput, "BOTTOMLEFT", halfW + 14, -12)
+    if editPopup.tagsInput and editPopup.joinLbl then
+        editPopup.tagsInput:SetWidth(halfW)
+        editPopup.joinLbl:ClearAllPoints()
+        editPopup.joinLbl:SetPoint("TOPLEFT", editPopup.mainDropBtn, "BOTTOMLEFT", halfW + 14, -10)
+    end
 
     local mainItems = GetMainsDropdownItems(editingPlayer)
     local curMainVal = p.alt or "__NONE__"
@@ -1173,6 +1226,14 @@ local function CreatePlayerRow(parent, idx)
             end
             if p.note and strtrim(p.note) ~= "" then
                 GameTooltip:AddDoubleLine(L["Custom Note"] or "Eigene Notiz", strtrim(p.note), 0.85, 0.71, 0.29, 0.95, 0.9, 0.75)
+            end
+            local effTags = GLDG.GetEffectiveTags and GLDG:GetEffectiveTags(p) or ""
+            if effTags ~= "" then
+                GameTooltip:AddDoubleLine(L["Player Tags"] or "Tags", effTags, 0.85, 0.71, 0.29, 0.45, 0.88, 1.0)
+            end
+            local effJoin = GLDG.GetEffectiveJoinDate and GLDG:GetEffectiveJoinDate(p) or ""
+            if effJoin ~= "" then
+                GameTooltip:AddDoubleLine(L["Join Date"] or "Beitrittsdatum", effJoin, 0.85, 0.71, 0.29, 0.78, 0.85, 0.92)
             end
             GameTooltip:AddLine(" ")
             GameTooltip:AddLine("|cff4cd973" .. (L["Left-Click"] or "Linksklick") .. ":|r " .. (L["Edit player"] or "Spieler bearbeiten"), 0.85, 0.85, 0.85)

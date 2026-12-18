@@ -34,6 +34,7 @@ core\libs.xml
 # Core Lua file (loaded AFTER libraries are available)
 GuildGreet.lua
 core\GuildGreet-Plugins.lua
+core\GuildGreet-Sync.lua
 
 # Modern Dark-Slate & Gold GUI Modules
 GUI\UIStyle.lua

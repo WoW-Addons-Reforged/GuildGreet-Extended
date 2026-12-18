@@ -756,6 +756,41 @@ local function BuildOtherSubTab(scroll)
         end
     end)
     bridgeGroup:AddChild(bridgeLearn)
+
+    -- Guild Sync & Login Digest Group
+    local syncGroup = AceGUI:Create("InlineGroup")
+    syncGroup:SetTitle(L["Guild Sync & Login Digest"] or "Guild Sync & Login Digest")
+    syncGroup:SetFullWidth(true)
+    syncGroup:SetLayout("Flow")
+    scroll:AddChild(syncGroup)
+
+    local syncToggle = AceGUI:Create("CheckBox")
+    syncToggle:SetLabel(L["Sync Main/Alt links, aliases, tags & notes with guildmates (AceComm)"] or "Sync Main/Alt links, aliases, tags & notes with guildmates (AceComm)")
+    syncToggle:SetValue(GLDG.IsGuildSyncEnabled and GLDG:IsGuildSyncEnabled() or true)
+    syncToggle:SetFullWidth(true)
+    syncToggle:SetCallback("OnValueChanged", function(_, _, val)
+        if GLDG.db and GLDG.db.profile then
+            GLDG.db.profile.guildSyncEnabled = val and true or false
+        end
+    end)
+    syncGroup:AddChild(syncToggle)
+
+    local syncNowBtn = AceGUI:Create("Button")
+    syncNowBtn:SetText(L["Sync Guild Now"] or "Sync Guild Now")
+    syncNowBtn:SetWidth(180)
+    syncNowBtn:SetCallback("OnClick", function()
+        local sent = GLDG.BroadcastFullSync and GLDG:BroadcastFullSync() or 0
+        DEFAULT_CHAT_FRAME:AddMessage("|cffd9b54a[GuildGreet]|r " .. string.format(L["Synced %d player records with guild."] or "Synced %d player records with guild.", sent))
+    end)
+    syncGroup:AddChild(syncNowBtn)
+
+    local digestBtn = AceGUI:Create("Button")
+    digestBtn:SetText(L["Show Login Digest"] or "Show Login Digest")
+    digestBtn:SetWidth(180)
+    digestBtn:SetCallback("OnClick", function()
+        if GLDG.ShowLoginDigest then GLDG:ShowLoginDigest() end
+    end)
+    syncGroup:AddChild(digestBtn)
 end
 
 function GLDG:CreateSettingsTab(container)
