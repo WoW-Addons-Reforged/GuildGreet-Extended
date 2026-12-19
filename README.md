@@ -38,7 +38,7 @@ Supports **all World of Warcraft flavors** from a single unified codebase:
 
 ### 🎨 Complete Ace3 Rewrite & Modern Dark-Slate & Gold UI (`v13.1.0`)
 - **Built on Ace3**: Powered by `AceAddon-3.0`, `AceDB-3.0`, `AceGUI-3.0`, `AceEvent-3.0`, `AceTimer-3.0`, `AceLocale-3.0`, `AceSerializer-3.0`, `AceComm-3.0`, `LibSharedMedia-3.0`, `LibDataBroker-1.1`, and `LibDBIcon-1.0`.
-- **Unified Configuration Window (`/gg` or `/guildgreet`)**: Clean 6-tab navigation (`Settings`, `Greetings`, `Players`, `Cleanup`, `Colours`, `Profiles`) plus full **AceDB-3.0 Profile Management** (`Default`, Character, Guild, Class, or Custom profiles).
+- **Unified Configuration Window (`/gg` or `/guildgreet`)**: Clean 8-tab navigation (`Settings`, `Greetings`, `Players`, `Cleanup`, `Bans & Archive`, `Colours`, `Profiles`, `About`) plus dynamic tabs registered by external plugins and full **AceDB-3.0 Profile Management** (`Default`, Character, Guild, Class, or Custom profiles).
 - **Live UI Font Scaling (`10pt – 18pt`)**: Instant `A-` / `A+` buttons in the window header and a font selector (`LibSharedMedia-3.0`) dynamically scale all text, labels, buttons, inputs, and the floating in-game greeting queue.
 - **Persistent Window & Queue Positions**: Both the main configuration window (`GuildGreetConfigFrame`) and the floating greeting queue (`GuildGreetList`) automatically save and restore their exact screen coordinates when dragged.
 - **ElvUI & AddOnSkins Compatible**: Custom backdrop and checkbox/button textures work cleanly alongside ElvUI and AddOnSkins without missing checkmarks, double borders, or clipped text.
@@ -109,7 +109,8 @@ Supports **all World of Warcraft flavors** from a single unified codebase:
 | `/gg` or `/guildgreet` or `/gldg` | Toggle the main **GuildGreet Extended** configuration window (supports `Tab` completion for `/gg <subcommand>`) |
 | `/gg config` / `/gg settings` | Open the Settings tab directly |
 | `/gg players` / `/gg spieler` | Open the Players (Main/Alt & First Name/Alias) tab |
-| `/gg greetings` / `/gg cleanup` / `/gg colours` / `/gg profiles` | Open the respective configuration tab directly |
+| `/gg greetings` / `/gg cleanup` / `/gg bans` / `/gg colours` / `/gg profiles` / `/gg about` | Open the respective configuration tab directly |
+| `/gg <plugin> [args]` | Dispatch a slash command to a registered external plugin (or open its sidebar tab) |
 | `/gg help` or `/gghelp` | Show all available slash command options in chat |
 | `/gg clear` | Clear all pending players from the greeting queue without sending greetings |
 | `/gg test` | Add sample characters to the floating greeting queue to test layout and messages |
@@ -129,6 +130,69 @@ Supports **all World of Warcraft flavors** from a single unified codebase:
 - **Say Goodbye to Guild and Channel**
 - **Say See You Later to Guild and Channel**
 - **Test Trigger**
+
+---
+
+## 🧩 Plugin System (Developer API)
+
+Starting with **v13.4.0**, **GuildGreet Extended** provides a built-in modular Plugin API (`core/GuildGreet-Plugins.lua`) so external sub-addons (such as `GuildGreet_Etana`, `GuildGreet_GuildBank`, or custom guild tools) can seamlessly integrate into the GuildGreet Extended Dark-Slate & Gold UI without modifying the core addon.
+
+### Requirements
+Declare `GuildGreet` as a dependency in your sub-addon's `.toc` file:
+```ini
+## Dependencies: GuildGreet
+```
+
+### Public API Methods
+Obtain the addon instance via `local GLDG = LibStub("AceAddon-3.0"):GetAddon("GuildGreet")`:
+
+| Method | Description |
+| :--- | :--- |
+| `GLDG:RegisterPlugin(id, def)` | Registers a plugin and automatically adds a sidebar tab right above **About** (works both before and after the config window is created). |
+| `GLDG:GetPlugin(id)` | Returns the registered plugin definition table for `id` (case-insensitive), or `nil`. |
+| `GLDG:GetPlugins()` | Returns the table of all registered plugins keyed by lowercase `id`. |
+| `GLDG:FindPluginBySlash(cmd)` | Looks up a plugin matching `cmd` by `id` or `slash` alias. |
+| `GLDG:ToJSON(value)` | Lua 5.1-compatible RFC 8259 JSON serializer with control-character (`0x00–0x1F`) escaping and circular-reference protection. |
+| `GLDG:ShowExportDialog(title, text, hint)` | Opens the shared Dark-Slate & Gold (and ElvUI-skinned) copyable export modal with pre-selected text and `Ctrl+C` copy support. |
+
+### Plugin Definition Fields (`def`)
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `label` | `string` | Display title shown in the left sidebar (defaults to `id`). |
+| `desc` | `string` | Subtitle shown in the section header bar when the tab is active. |
+| `icon` | `string` | Texture path for the sidebar icon (defaults to `Interface\Icons\INV_Misc_Gear_01`). |
+| `slash` | `string` | Optional `/gg <slash>` subcommand alias (defaults to `id`). |
+| `onShow(hostFrame)` | `function` | Called when the user selects the plugin's sidebar tab; mount your UI inside `hostFrame`. |
+| `onHide()` | `function` | Called when the user switches away to another tab; hide your panel here. |
+| `onSlash(rest)` | `function` | Optional handler for `/gg <slash> <rest>`. If omitted, `/gg <slash>` toggles the config window directly on your plugin's tab. |
+
+### Minimal Example
+```lua
+local GLDG = LibStub("AceAddon-3.0"):GetAddon("GuildGreet")
+local myPanel
+
+GLDG:RegisterPlugin("myplugin", {
+    label = "My Plugin",
+    desc  = "Custom guild tools & JSON export",
+    icon  = "Interface\\Icons\\INV_Misc_Note_01",
+    slash = "myplugin",
+    onShow = function(host)
+        if not myPanel then
+            myPanel = CreateFrame("Frame", nil, host)
+            myPanel:SetAllPoints(host)
+            local btn = GLDG.UIStyle:CreateButton(myPanel, "Export JSON", 140, 28, function()
+                local json = GLDG:ToJSON({ guild = GLDG.GuildName, members = GLDG_DataChar })
+                GLDG:ShowExportDialog("My Plugin Export", json, "Press Ctrl+C to copy")
+            end, true)
+            btn:SetPoint("TOPLEFT", 16, -16)
+        end
+        myPanel:Show()
+    end,
+    onHide = function()
+        if myPanel then myPanel:Hide() end
+    end,
+})
+```
 
 ---
 
