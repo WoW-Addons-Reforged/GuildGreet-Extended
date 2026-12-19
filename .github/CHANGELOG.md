@@ -5,7 +5,7 @@ All notable changes to **GuildGreet Extended** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [13.4.0] - 2026-12-19
 
 ### Added
 - **Modular Plugin System (`core/GuildGreet-Plugins.lua`, `GUI/Core.lua`, `GuildGreet.lua`, `GuildGreet.toc`)**: Added a public Plugin API (`RegisterPlugin`, `GetPlugin`, `GetPlugins`, `FindPluginBySlash`, `ToJSON`, `ShowExportDialog`) allowing external sub-addons (such as `GuildGreet_Etana`) to register custom sidebar tabs right above *About*, `/gg <plugin>` slash subcommands, RFC 8259 JSON exports (with full `0x00–0x1F` control-character escaping and cycle protection), and a shared localized Dark-Gold & ElvUI-skinned copy modal.
