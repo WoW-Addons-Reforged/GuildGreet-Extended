@@ -5,7 +5,7 @@ All notable changes to **GuildGreet Extended** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [13.4.1] - 2026-12-19
 
 ### Fixed
 - **Transient Test Characters (`core/GuildGreet-Utils.lua`, `core/GuildGreet-PlayerUtils.lua`, `core/GuildGreet-Database.lua`, `core/GuildGreet-Messages.lua`, `core/GuildGreet-Core.lua`, `GuildGreet.lua`)**: Kept `Tester1`–`Tester5` created by *Test Trigger* / `/gg test` strictly in a transient in-memory table (`GLDG_TestChars`) instead of persisting them into `GLDG_DataChar` (SavedVariables), printed test greetings locally instead of sending them to guild chat, and automatically purged any leftover `Tester1`–`Tester5` entries on startup.
