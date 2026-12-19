@@ -318,6 +318,7 @@ GLDG_DataChar = {}
 GLDG_DataGreet = {}
 GLDG_Data = {}
 GLDG_Queue = {}
+GLDG_TestChars = {}
 GLDG_RankUpdate = {}
 GLDG_BigBrother = {}
 
@@ -345,7 +346,8 @@ GLDGL_DataChar = nil		    -- Legacy pointer (will be handled by metatable)
 -- Runtime variables (not saved)
 GLDG_Offline = {}		-- Time of player going offline
 GLDG_RankUpdate = {}	-- Set with time for all players getting promoted during the session
-GLDG_Queue = {}			-- List of players waiting to be greeted
+GLDG_Queue = {}
+GLDG_TestChars = {}			-- List of players waiting to be greeted
 
 -- Configuration: greetings tab
 GLDG_SelColName = nil		-- Name of the currently selected collection
@@ -1121,7 +1123,7 @@ function GLDG_ShowToolTip(self, element)
 		end
 	end
 
-	local p = GLDG_DataChar and GLDG_DataChar[name]
+	local p = (GLDG_DataChar and GLDG_DataChar[name]) or (GLDG_TestChars and GLDG_TestChars[name])
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 	GameTooltip:SetText(Ambiguate(name, "guild"), 0.85, 0.71, 0.29)
 	if p then
@@ -1247,7 +1249,7 @@ function GLDG:ShowQueue()
 			end
 			local logTime = strtrim(GLDG_Queue[name] or "[00:00]")
 			local shortName = Ambiguate(name, "guild")
-			local p = GLDG_DataChar and GLDG_DataChar[name]
+			local p = (GLDG_DataChar and GLDG_DataChar[name]) or (GLDG_TestChars and GLDG_TestChars[name])
 
 			-- Class color for character name
 			local nameHex = "|cffffd166"

@@ -1276,24 +1276,21 @@ end
 
 ------------------------------------------------------------
 function GLDG.Utils:CreateTestChars()
-	GLDG_DataChar = GLDG_DataChar or {}
-	GLDG_DataChar["Tester1"] = { enClass = "DRUID", class = "Druide", lvl = 14, rankname = "Veteran", alias = "Sascha", manualAlias = true, twinkMainName = "Aerandir Elfaron" }
-	GLDG_DataChar["Tester2"] = { enClass = "HUNTER", class = "Jäger", lvl = 21, rankname = "Mitglied", newlvl = true }
-	GLDG_DataChar["Tester3"] = { enClass = "ROGUE", class = "Schurke", lvl = 20, rankname = "Offizier", newrank = true }
-	GLDG_DataChar["Tester4"] = { enClass = "MAGE", class = "Magierin", lvl = 18, rankname = "Initiand", new = true }
-	GLDG_DataChar["Tester5"] = { enClass = "PRIEST", class = "Priesterin", lvl = 36, rankname = "Veteran", achievment = "Erkundet Westfall" }
+	GLDG_TestChars = GLDG_TestChars or {}
+	GLDG_Queue = GLDG_Queue or {}
+	GLDG_Online = GLDG_Online or {}
 
-	GLDG_Queue["Tester1"] = GLDG_GetLogtime("Tester1")
-	GLDG_Queue["Tester2"] = GLDG_GetLogtime("Tester2")
-	GLDG_Queue["Tester3"] = GLDG_GetLogtime("Tester3")
-	GLDG_Queue["Tester4"] = GLDG_GetLogtime("Tester4")
-	GLDG_Queue["Tester5"] = GLDG_GetLogtime("Tester5")
+	GLDG_TestChars["Tester1"] = { isTest = true, enClass = "DRUID", class = "Druide", lvl = 14, rankname = "Veteran", alias = "Sascha", manualAlias = true, twinkMainName = "Aerandir Elfaron" }
+	GLDG_TestChars["Tester2"] = { isTest = true, enClass = "HUNTER", class = "Jäger", lvl = 21, rankname = "Mitglied", newlvl = true }
+	GLDG_TestChars["Tester3"] = { isTest = true, enClass = "ROGUE", class = "Schurke", lvl = 20, rankname = "Offizier", newrank = true }
+	GLDG_TestChars["Tester4"] = { isTest = true, enClass = "MAGE", class = "Magierin", lvl = 18, rankname = "Initiand", new = true }
+	GLDG_TestChars["Tester5"] = { isTest = true, enClass = "PRIEST", class = "Priesterin", lvl = 36, rankname = "Veteran", achievment = "Erkundet Westfall" }
 
-	GLDG_Online["Tester1"] = GLDG_GetLogtime("Tester1")
-	GLDG_Online["Tester2"] = GLDG_GetLogtime("Tester2")
-	GLDG_Online["Tester3"] = GLDG_GetLogtime("Tester3")
-	GLDG_Online["Tester4"] = GLDG_GetLogtime("Tester4")
-	GLDG_Online["Tester5"] = GLDG_GetLogtime("Tester5")
+	for i = 1, 5 do
+		local tName = "Tester" .. i
+		GLDG_Queue[tName] = GLDG_GetLogtime(tName)
+		GLDG_Online[tName] = GLDG_GetLogtime(tName)
+	end
 
 	GLDG.Messages:ShowQueue()
 end

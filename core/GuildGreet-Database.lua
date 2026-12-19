@@ -76,6 +76,21 @@ function GLDG.Database:Initialize()
 	-- Initialize greeting collections from constants if empty
 	self:InitializeGreetings()
 
+	-- Purge any legacy test characters (Tester1..Tester5) accidentally persisted into SavedVariables
+	if GLDG_DataChar then
+		for i = 1, 5 do
+			local tk = "Tester" .. i
+			if GLDG_DataChar[tk] and (not GLDG_DataChar[tk].guild or GLDG_DataChar[tk].guild == "") then
+				GLDG_DataChar[tk] = nil
+			end
+		end
+		for k, v in pairs(GLDG_DataChar) do
+			if type(v) == "table" and v.isTest then
+				GLDG_DataChar[k] = nil
+			end
+		end
+	end
+
 	-- Update player checkboxes
 	GLDG_UpdatePlayerCheckboxes()
 

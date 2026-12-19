@@ -9,7 +9,13 @@ GLDG.PlayerUtils = {}
 -- Clean up player data after greeting/interaction
 function GLDG.PlayerUtils:CleanupPlayer(name)
 	if not name then return end
-	if (GLDG_DataChar[name]) then
+	if GLDG_TestChars and GLDG_TestChars[name] then
+		GLDG_TestChars[name] = nil
+		if GLDG_Online then GLDG_Online[name] = nil end
+		if GLDG_Offline then GLDG_Offline[name] = nil end
+		return
+	end
+	if (GLDG_DataChar and GLDG_DataChar[name]) then
 		local player = GLDG_DataChar[name]
 		player.new = nil
 		player.newlvl = nil
@@ -18,8 +24,8 @@ function GLDG.PlayerUtils:CleanupPlayer(name)
 		player.achievment = nil
 	else
 		-- take care of test chars
-		GLDG_Online[name] = nil
-		GLDG_Offline[name] = nil
+		if GLDG_Online then GLDG_Online[name] = nil end
+		if GLDG_Offline then GLDG_Offline[name] = nil end
 	end
 end
 

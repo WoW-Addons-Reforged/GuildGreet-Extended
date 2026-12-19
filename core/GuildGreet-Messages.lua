@@ -119,7 +119,7 @@ function GLDG.Messages:ParseCustomMessage(cname, name, msg)
 	if not cname then cname = "" end
 	if not name then name = "" end
 	
-	local player = GLDG_DataChar[cname]
+	local player = (GLDG_DataChar and GLDG_DataChar[cname]) or (GLDG_TestChars and GLDG_TestChars[cname])
 	if not player then player = {} end
 
 	-- Replace custom placeholders
@@ -264,8 +264,8 @@ end
 function GLDG.Messages:SendGreet(name, testing)
 	if not name then return end
 	
-	-- Find player entry
-	local player = GLDG_DataChar[name]
+	-- Find player entry (including transient in-memory test chars)
+	local player = (GLDG_DataChar and GLDG_DataChar[name]) or (GLDG_TestChars and GLDG_TestChars[name])
 	if not player then return end
 	
 	local cname = name
@@ -348,8 +348,8 @@ function GLDG.Messages:SendGreet(name, testing)
 	local message = self:ParseCustomMessage(cname, name, msg)
 	message = SafeFormatMessage(message, name, option)
 
-	-- Send greeting
-	if testing then
+	-- Send greeting (never spam real chat for transient test characters)
+	if testing or player.isTest then
 		GLDG:PrintHelp("["..message.."]")
 	else
 		self:SendMessage(message, whisper, player, cname)
@@ -363,8 +363,8 @@ end
 function GLDG.Messages:SendBye(name, testing)
 	if not name then return end
 
-	-- Find player entry
-	local player = GLDG_DataChar[name]
+	-- Find player entry (including transient in-memory test chars)
+	local player = (GLDG_DataChar and GLDG_DataChar[name]) or (GLDG_TestChars and GLDG_TestChars[name])
 	if not player then return end
 
 	local cname = name
@@ -427,8 +427,8 @@ function GLDG.Messages:SendBye(name, testing)
 	local message = self:ParseCustomMessage(cname, name, msg)
 	message = SafeFormatMessage(message, name, option)
 
-	-- Send goodbye
-	if testing then
+	-- Send goodbye (never spam real chat for transient test characters)
+	if testing or player.isTest then
 		GLDG:PrintHelp("["..message.."]")
 	else
 		self:SendMessage(message, GLDG_Data.GuildSettings.Whisper, player, cname)

@@ -7,7 +7,7 @@ unused_args = false
 -- Global variables that our addon creates
 globals = {
     "GLDG",
-    "GLDG_Data", "GLDG_DataChar", "GLDG_DataFriends", "GLDG_DataChannel",
+    "GLDG_Data", "GLDG_DataChar", "GLDG_DataFriends", "GLDG_DataChannel", "GLDG_TestChars",
     "GLDG_NAME", "GLDG_VERSION", "GLDG_AUTHOR", "GLDG_GUI", "GLDG_LIST", "GLDG_COLOUR",
     "GLDG_config_from_guild", "GLDG_corrupted_config_from_guild",
     "GLDG_CONFIG_STRING", "GLDG_ginfotxt", "GLDG_GuildLeader",

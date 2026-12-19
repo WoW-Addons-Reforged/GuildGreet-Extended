@@ -214,7 +214,7 @@ function GLDG.Core:ClickName(button, name)
 		name = string.sub(name, 9)
 	end
 	local _, uRealm = string.split("-", name)
-	if not uRealm then
+	if not uRealm and not (GLDG_TestChars and GLDG_TestChars[name]) then
 		local prefix = name.."-"
 		local len = string.len(prefix)
 		local matched = nil
