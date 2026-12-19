@@ -548,8 +548,12 @@ local function BuildGreetingSubTab(scroll)
     GLDG_Data.GreetGuild = GLDG_Data.GreetGuild or {}
     GLDG_Data.GreetChannel = GLDG_Data.GreetChannel or {}
 
+    local autoGreetLabel = L["Automatically greet guild and/or channel when logging in (depends on settings below)"] or "Automatically greet Guild / Channel when logging in"
+    if C_ChatInfo and C_ChatInfo.SendChatMessage then
+        autoGreetLabel = autoGreetLabel .. " |cff9499a8(Note: Blocked by Blizzard on Retail/Forever without a click/keybind)|r"
+    end
     local autoGreetBox = AceGUI:Create("CheckBox")
-    autoGreetBox:SetLabel(L["Automatically greet guild and/or channel when logging in (depends on settings below)"] or "Automatically greet Guild / Channel when logging in")
+    autoGreetBox:SetLabel(autoGreetLabel)
     autoGreetBox:SetValue(GLDG_Data.AutoGreet[charKey] == true)
     autoGreetBox:SetFullWidth(true)
     autoGreetBox:SetCallback("OnValueChanged", function(_, _, val)

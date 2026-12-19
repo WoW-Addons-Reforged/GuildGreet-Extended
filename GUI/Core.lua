@@ -482,15 +482,15 @@ local function CreateMainFrame()
     footerFrame = footer
 
     local greetGuildBtn = UIStyle:CreateButton(footer, L["Greet Guild and Channel"] or "Greet Guild", 130, 26, function()
-        if GLDG_KeyGreet then GLDG_KeyGreet() end
+        if GLDG_KeyGreet then GLDG_KeyGreet(true) end
     end, true)
 
     local byeGuildBtn = UIStyle:CreateButton(footer, L["Good bye"] or "Say Goodbye", 110, 26, function()
-        if GLDG_KeyBye then GLDG_KeyBye() end
+        if GLDG_KeyBye then GLDG_KeyBye(true) end
     end, false)
 
     local laterGuildBtn = UIStyle:CreateButton(footer, L["Say see you later to guild and channel"] or "See You Later", 115, 26, function()
-        if GLDG_KeyLater then GLDG_KeyLater() end
+        if GLDG_KeyLater then GLDG_KeyLater(true) end
     end, false)
 
     local clearQueueBtn = UIStyle:CreateButton(footer, L["Clear greet list"] or "Clear Queue", 120, 26, function()
@@ -930,7 +930,7 @@ local function SetupMinimapAndBlizzardOptions()
                 if button == "RightButton" then
                     GLDG:ToggleConfigWindow()
                 elseif GLDG_KeyGreet then
-                    GLDG_KeyGreet()
+                    GLDG_KeyGreet(true)
                 else
                     GLDG:ToggleConfigWindow("players")
                 end

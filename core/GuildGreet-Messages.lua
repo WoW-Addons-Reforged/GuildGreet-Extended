@@ -322,7 +322,9 @@ function GLDG.Messages:SendGreet(name, testing)
 			table.insert(names, lalias)
 			lname = lalias
 		end
-		if not usedAlias and GLDG_Data.GuildSettings.GreetAsMain and lname and lname ~= "" then
+		local greetAsMain = (GLDG_Data and GLDG_Data.GuildSettings and GLDG_Data.GuildSettings.GreetAsMain)
+			or (GLDG.db and GLDG.db.profile and GLDG.db.profile.GuildSettings and GLDG.db.profile.GuildSettings.GreetAsMain)
+		if not usedAlias and greetAsMain and lname and lname ~= "" then
 			name = lname
 		end
 	end
@@ -403,7 +405,9 @@ function GLDG.Messages:SendBye(name, testing)
 			table.insert(names, lalias)
 			lname = lalias
 		end
-		if not usedAlias and GLDG_Data.GuildSettings.GreetAsMain and lname ~= "" then
+		local greetAsMain = (GLDG_Data and GLDG_Data.GuildSettings and GLDG_Data.GuildSettings.GreetAsMain)
+			or (GLDG.db and GLDG.db.profile and GLDG.db.profile.GuildSettings and GLDG.db.profile.GuildSettings.GreetAsMain)
+		if not usedAlias and greetAsMain and lname ~= "" then
 			name = lname
 		end
 	end

@@ -443,7 +443,23 @@ function GLDG.PlayerManager:UpdateCharacterData(newRoster, newlyOnline)
 			existing.newlvl = nil
 		end
 
-		-- Detect guild member level-up before overwriting level
+		-- Update basic information BEFORE queueing/rendering so queue shows the new level & rank immediately
+		existing.lvl = playerData.lvl
+		existing.rank = playerData.rank
+		existing.rankname = playerData.rankname
+		existing.zone = playerData.zone
+		existing.pNote = playerData.pNote
+		existing.oNote = playerData.oNote
+		existing.enClass = playerData.enClass
+		existing.class = playerData.class
+		existing.classDisplayName = playerData.classDisplayName
+		existing.achievementPoints = playerData.achievementPoints
+		existing.guild = playerData.guild
+		if playerData.own then
+			existing.own = true
+		end
+
+		-- Detect guild member level-up (using oldLvl captured before update)
 		if oldLvl and playerData.lvl and playerData.lvl > oldLvl then
 			existing.storedLvl = oldLvl
 			local gs = GLDG_Data and GLDG_Data.GuildSettings
@@ -498,20 +514,6 @@ function GLDG.PlayerManager:UpdateCharacterData(newRoster, newlyOnline)
 			end
 		end
 		
-		-- Update basic information
-		existing.lvl = playerData.lvl
-		existing.rank = playerData.rank
-		existing.rankname = playerData.rankname
-		existing.zone = playerData.zone
-		existing.pNote = playerData.pNote
-		existing.oNote = playerData.oNote
-		existing.enClass = playerData.enClass
-		existing.class = playerData.class
-		existing.classDisplayName = playerData.classDisplayName
-		existing.achievementPoints = playerData.achievementPoints
-		existing.guild = playerData.guild
-		existing.own = playerData.own
-		
 		-- Update main/alt relationships if explicitly set
 		if playerData.alias and playerData.manualAlias then
 			existing.alias = playerData.alias
@@ -522,6 +524,9 @@ function GLDG.PlayerManager:UpdateCharacterData(newRoster, newlyOnline)
 		end
 		if playerData.alt then
 			existing.alt = playerData.alt
+		end
+		if playerData.twinkMainName and playerData.twinkMainName ~= "" then
+			existing.twinkMainName = playerData.twinkMainName
 		end
 
 		if newlyOnline and newlyOnline[playerName] and not isSelf and not existing.ignore then

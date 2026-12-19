@@ -99,7 +99,7 @@ function GLDG.Database:ConvertLegacyBooleans()
 	end
 	
 	-- Compatibility: GLDG_Data is now a metatable that maps to self.db
-	if GLDG_Data and GLDG_Data[GLDG.unique_GuildName] then
+	if GLDG_Data and GLDG.unique_GuildName and GLDG.unique_GuildName ~= "" and GLDG_Data[GLDG.unique_GuildName] then
 		-- convert for API 6.0.2 begin
 		local settings = GLDG_Data[GLDG.unique_GuildName]
 		if settings.GreetAsMain==1 then settings.GreetAsMain=true end
@@ -245,6 +245,35 @@ function GLDG.Database:InitializeGreetings()
 			g[key] = {}
 			for i, msg in ipairs(defaultList) do
 				g[key][i] = msg
+			end
+		end
+	end
+
+	-- One-time migration: replace legacy buggy default templates that used WoW's %t (current target) instead of %n
+	local legacyPercentT = {
+		["Hello %t!"] = "Hello %n!",
+		["Hey %t!"] = "Hey %n!",
+		["Hi there %t!"] = "Hi there %n!",
+		["Welcome %t!"] = "Welcome %n!",
+		["Welcome to the guild %t!"] = "Welcome to the guild %n!",
+		["Congratulations on your promotion %t!"] = "Congratulations on your promotion %n!",
+		["Gratz on the new rank %t!"] = "Gratz on the new rank %n!",
+		["Congratulations on level %l %t!"] = "Congratulations on level %l %n!",
+		["Gratz on %l %t!"] = "Gratz on %l %n!",
+		["Goodbye %t!"] = "Goodbye %n!",
+		["See you later %t!"] = "See you later %n!",
+		["Take care %t!"] = "Take care %n!",
+		["Good night %t!"] = "Good night %n!",
+		["Sleep well %t!"] = "Sleep well %n!",
+		["Congratulations on your achievement %t!"] = "Congratulations on your achievement %n!",
+		["Nice achievement %t!"] = "Nice achievement %n!",
+	}
+	for _, list in pairs(g) do
+		if type(list) == "table" then
+			for i, msg in ipairs(list) do
+				if type(msg) == "string" and legacyPercentT[msg] then
+					list[i] = legacyPercentT[msg]
+				end
 			end
 		end
 	end

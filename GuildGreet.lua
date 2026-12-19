@@ -292,14 +292,14 @@ GLDG_ALIAS_COLOUR			= GLDG_DEFAULT_ALIAS_COLOUR
 
 GLDG_LEVEL_CAP = 80
 
--- Default greeting messages (missing constants)
-GLDG_GREET = {"Hello %t!", "Hey %t!", "Hi there %t!"}
-GLDG_GREETBACK = {"Hi %s!", "Hello %s!", "Hey %s!"}  
-GLDG_WELCOME = {"Welcome %t!", "Welcome to the guild %t!"}
-GLDG_RANK = {"Congratulations on your promotion %t!", "Gratz on the new rank %t!"}
-GLDG_LEVEL = {"Congratulations on level %l %t!", "Gratz on %l %t!"}
-GLDG_BYE = {"Goodbye %t!", "See you later %t!", "Take care %t!"}
-GLDG_NIGHT = {"Good night %t!", "Sleep well %t!"}
+-- Default greeting messages (use %n for target character/main/alias name, never WoW's %t current-target token)
+GLDG_GREET = {"Hello %n!", "Hey %n!", "Hi there %n!"}
+GLDG_GREETBACK = {"Hi %n!", "Hello %n!", "Hey %n!"}
+GLDG_WELCOME = {"Welcome %n!", "Welcome to the guild %n!"}
+GLDG_RANK = {"Congratulations on your promotion %n!", "Gratz on the new rank %n!"}
+GLDG_LEVEL = {"Congratulations on level %l %n!", "Gratz on %l %n!"}
+GLDG_BYE = {"Goodbye %n!", "See you later %n!", "Take care %n!"}
+GLDG_NIGHT = {"Good night %n!", "Sleep well %n!"}
 GLDG_GUILD = {"Hello guild!", "Hi everyone!"}
 GLDG_CHANNEL = {"Hello channel!", "Hi all!"}
 GLDG_BYE_GUILD = {"Goodbye guild!", "See you later everyone!"}
@@ -308,7 +308,7 @@ GLDG_BYE_CHANNEL = {"Bye channel!", "See you later!"}
 GLDG_NIGHT_CHANNEL = {"Good night channel!", "Sleep well!"}
 GLDG_LATER_GUILD = {"See you later guild!", "Until next time!"}
 GLDG_LATER_CHANNEL = {"See you later channel!", "Until next time!"}
-GLDG_ACHIEVMENT = {"Congratulations on your achievement %t!", "Nice achievement %t!"}
+GLDG_ACHIEVMENT = {"Congratulations on your achievement %n!", "Nice achievement %n!"}
 
 -- Global variables - LEGACY (will be replaced by compatibility layer in OnInitialize)
 -- These declarations are kept temporarily, but will be overwritten with metatables
@@ -1164,9 +1164,18 @@ function GLDG:IsOwnCharacter(name)
 	if not name or name == "" then return false end
 	local player = UnitName("player")
 	if not player or player == "" then return false end
-	if Ambiguate(name, "none") == player then return true end
-	local realm = (self.Realm or GetRealmName() or ""):gsub("%s+", "")
-	if realm ~= "" and name == (player .. "-" .. realm) then return true end
+	local shortInput, inputRealm = strsplit("-", name)
+	if shortInput and string.lower(shortInput) == string.lower(player) then
+		if not inputRealm or inputRealm == "" then
+			return true
+		end
+		local normRealm = (GetNormalizedRealmName and GetNormalizedRealmName())
+			or ((self.Realm or (GetRealmName and GetRealmName()) or ""):gsub("[%s%-']", ""))
+		if normRealm == "" or string.lower(inputRealm:gsub("[%s%-']", "")) == string.lower(normRealm) then
+			return true
+		end
+	end
+	if Ambiguate and Ambiguate(name, "short") == player then return true end
 	return self.Player and name == self.Player or false
 end
 
@@ -1411,115 +1420,38 @@ function GLDG_SendBye(name, testing)
 end
 
 ------------------------------------------------------------
-function GLDG_KeyGreet()
-	if (GLDG_Data.GreetGuild[GLDG.Realm.." - "..GLDG.Player]) then
-		GLDG_GreetGuild()
-	end
-	if (GLDG_Data.GreetChannel[GLDG.Realm.." - "..GLDG.Player]) then
-		GLDG_GreetChannel()
-	end
+function GLDG_KeyGreet(forceGuildFallback)
+	return GLDG.Core:KeyGreet(forceGuildFallback)
 end
 
-
-
 ------------------------------------------------------------
-function GLDG_KeyBye()
-	if (GLDG_Data.GreetGuild[GLDG.Realm.." - "..GLDG.Player]) then
-		GLDG_ByeGuild()
-	end
-	if (GLDG_Data.GreetChannel[GLDG.Realm.." - "..GLDG.Player]) then
-		GLDG_ByeChannel()
-	end
+function GLDG_KeyBye(forceGuildFallback)
+	return GLDG.Core:KeyBye(forceGuildFallback)
 end
 
 ------------------------------------------------------------
 function GLDG_ByeGuild()
-	if (GLDG_unique_GuildName=="") then return end
-
-	local list = GLDG_DataGreet.ByeGuild
-	-- if time is between 20:00 and 06:00 use night mode
-	local hour, _ = GLDG_GetTime(); -- min not used
-	if ((hour >= 20) or (hour <=5)) then
-		list = GLDG_DataGreet.NightGuild;
-	end
-	list = GLDG_FilterMessages(player, list)
-
-	local greetSize = GLDG_TableSize(list)
-	if (greetSize ==0 ) then return end
-
-	local msg = list[math.random(greetSize)]
-	msg = GLDG_ParseCustomMessage("", "", msg)
-
-	-- Send greeting (still parse for %s for backwards compatibility)
-	SendChatMessage(string.format(msg, GLDG_GuildAlias), "GUILD")
+	return GLDG.Core:ByeGuild()
 end
 
 ------------------------------------------------------------
 function GLDG_ByeChannel()
-	local list = GLDG_DataGreet.ByeChannel
-	-- if time is between 20:00 and 05:00 use night mode
-	local hour, _ = GLDG_GetTime(); -- min not used
-	if ((hour >= 20) or (hour <=5)) then
-		list = GLDG_DataGreet.NightChannel;
-	end
-	list = GLDG_FilterMessages(player, list)
-
-	local greetSize = GLDG_TableSize(list)
-	if (greetSize ==0 ) then return end
-
-	local msg = list[math.random(greetSize)]
-	msg = GLDG_ParseCustomMessage("", "", msg)
-
-	-- Send greeting
-	local channel = GetChannelName(GLDG_ChannelName)
-	if (channel) then
-		SendChatMessage(msg, "CHANNEL", nil, tostring(channel))
-	end
+	return GLDG.Core:ByeChannel()
 end
 
 ------------------------------------------------------------
-function GLDG_KeyLater()
-	if (GLDG_Data.GreetGuild[GLDG.Realm.." - "..GLDG.Player]) then
-		GLDG_LaterGuild()
-	end
-	if (GLDG_Data.GreetChannel[GLDG.Realm.." - "..GLDG.Player]) then
-		GLDG_LaterChannel()
-	end
+function GLDG_KeyLater(forceGuildFallback)
+	return GLDG.Core:KeyLater(forceGuildFallback)
 end
 
 ------------------------------------------------------------
 function GLDG_LaterGuild()
-	if (GLDG_unique_GuildName=="") then return end
-
-	local list = GLDG_DataGreet.LaterGuild
-	list = GLDG_FilterMessages(nil, list)
-
-	local greetSize = GLDG_TableSize(list)
-	if (greetSize ==0 ) then return end
-
-	local msg = list[math.random(greetSize)]
-	msg = GLDG_ParseCustomMessage("", "", msg)
-
-	-- Send greeting (still parse for %s for backwards compatibility)
-	SendChatMessage(string.format(msg, GLDG_GuildAlias), "GUILD")
+	return GLDG.Core:LaterGuild()
 end
 
 ------------------------------------------------------------
 function GLDG_LaterChannel()
-	local list = GLDG_DataGreet.LaterChannel
-	list = GLDG_FilterMessages(nil, list)
-
-	local greetSize = GLDG_TableSize(list)
-	if (greetSize ==0 ) then return end
-
-	local msg = list[math.random(greetSize)]
-	msg = GLDG_ParseCustomMessage("", "", msg)
-
-	-- Send greeting
-	local channel = GetChannelName(GLDG_ChannelName)
-	if (channel) then
-		SendChatMessage(msg, "CHANNEL", nil, tostring(channel))
-	end
+	return GLDG.Core:LaterChannel()
 end
 
 ------------------------
@@ -3378,8 +3310,8 @@ function GLDG_GetTime()
 end
 
 ------------------------------------------------------------
-function GLDG_KeyGreet()
-	return GLDG.Core:KeyGreet()
+function GLDG_KeyGreet(forceGuildFallback)
+	return GLDG.Core:KeyGreet(forceGuildFallback)
 end
 
 ------------------------------------------------------------

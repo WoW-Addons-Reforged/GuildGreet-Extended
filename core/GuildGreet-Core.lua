@@ -43,7 +43,7 @@ function GLDG.Core:generateConfigString()
 	GLDG_CONFIG_STRING_A = string.format("%x",a+b+c+d+e+f+g+h+i+j+k+l+m+n+o+p+q+r+s+t+u+v+w+x+y+z+az)
 	GLDG_CONFIG_STRING_D = mod((tonumber("0x"..GLDG_CONFIG_STRING_A, 16)+1) * (tonumber("0x"..GLDG_CONFIG_STRING_B, 16)+1) * (tonumber("0x"..GLDG_CONFIG_STRING_C, 16)+1),33)
 	GLDG_CONFIG_STRING = "{GG:"..GLDG_CONFIG_STRING_A..":"..GLDG_CONFIG_STRING_B..":"..GLDG_CONFIG_STRING_C..":"..GLDG_CONFIG_STRING_D.."}"
-	if GLDG.unique_GuildName then
+	if GLDG.unique_GuildName and GLDG.unique_GuildName ~= "" then
 		GLDG_Data[GLDG.unique_GuildName] = GLDG_Data.GuildSettings
 		GLDG_Data[GLDG.unique_GuildName].GLDG_CONFIG_STRING = GLDG_CONFIG_STRING
 	end
@@ -125,42 +125,70 @@ function GLDG.Core:GetTime()
 	return hour, minute
 end
 
+local function SafeSendChat(msg, chatType, language, channel)
+	if not msg or msg == "" then return end
+	if InCombatLockdown and InCombatLockdown() then return end
+	local sendChat = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+	if sendChat then
+		sendChat(msg, chatType, language, channel)
+	end
+end
+
+local function HasGuild()
+	if GLDG.unique_GuildName and GLDG.unique_GuildName ~= "" then return true end
+	if GLDG_unique_GuildName and GLDG_unique_GuildName ~= "" then return true end
+	if IsInGuild and IsInGuild() then return true end
+	return false
+end
+
+local function GetCharGreetTargets(forceGuildFallback)
+	local realm = GLDG.Realm or (GetRealmName and GetRealmName()) or ""
+	local player = GLDG.Player or (UnitName and UnitName("player")) or ""
+	local charKey = realm .. " - " .. player
+	local doGuild = GLDG_Data and GLDG_Data.GreetGuild and GLDG_Data.GreetGuild[charKey] and true or false
+	local doChannel = GLDG_Data and GLDG_Data.GreetChannel and GLDG_Data.GreetChannel[charKey] and true or false
+	if not doGuild and not doChannel and forceGuildFallback and HasGuild() then
+		doGuild = true
+	end
+	return doGuild, doChannel
+end
+
 ------------------------------------------------------------
 -- Greeting trigger functions
-function GLDG.Core:KeyGreet()
-	if (GLDG_Data.GreetGuild[GLDG.Realm.." - "..GLDG.Player]) then
+function GLDG.Core:KeyGreet(forceGuildFallback)
+	local doGuild, doChannel = GetCharGreetTargets(forceGuildFallback)
+	if doGuild then
 		self:GreetGuild()
 	end
-	if (GLDG_Data.GreetChannel[GLDG.Realm.." - "..GLDG.Player]) then
+	if doChannel then
 		self:GreetChannel()
 	end
 end
 
 ------------------------------------------------------------
 function GLDG.Core:GreetGuild()
-	if (GLDG.unique_GuildName=="") then return end
+	if not HasGuild() then return end
 	if InCombatLockdown and InCombatLockdown() then return end
 
-	local list = GLDG_DataGreet.Guild
+	local list = GLDG_DataGreet and (GLDG_DataGreet.Guild or GLDG_DataGreet.GreetGuild)
 	list = GLDG_FilterMessages(nil, list)
 
 	local greetSize = GLDG_TableSize(list)
-	if (greetSize ==0 ) then return end
+	if (greetSize == 0) then return end
 
 	local msg = list[math.random(greetSize)]
 	msg = GLDG_ParseCustomMessage("", "", msg)
 
 	-- Send greeting (still parse for %s for backwards compatibility)
 	local ok, formatted = pcall(string.format, msg, GLDG_GuildAlias or "")
-	local sendChat = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
-	sendChat(ok and formatted or msg, "GUILD")
+	SafeSendChat(ok and formatted or msg, "GUILD")
 end
 
 ------------------------------------------------------------
 function GLDG.Core:GreetChannel()
-	if not GLDG_ChannelName then return end
+	if not GLDG_ChannelName or GLDG_ChannelName == "" then return end
 	if InCombatLockdown and InCombatLockdown() then return end
-	local list = GLDG_DataGreet.Channel
+	local list = GLDG_DataGreet and (GLDG_DataGreet.Channel or GLDG_DataGreet.GreetChannel)
 	list = GLDG_FilterMessages(nil, list)
 
 	local greetSize = GLDG_TableSize(list)
@@ -173,8 +201,7 @@ function GLDG.Core:GreetChannel()
 	local channel = GetChannelName(GLDG_ChannelName)
 	if channel and channel > 0 then
 		local ok, formatted = pcall(string.format, msg, GLDG_GuildAlias or "")
-		local sendChat = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
-		sendChat(ok and formatted or msg, "CHANNEL", nil, tostring(channel))
+		SafeSendChat(ok and formatted or msg, "CHANNEL", nil, tostring(channel))
 	end
 end
 
@@ -225,102 +252,116 @@ end
 ------------------------------------------------------------
 -- Goodbye greeting functions
 function GLDG.Core:ByeGuild()
-	if (GLDG.unique_GuildName=="") then return end
+	if not HasGuild() then return end
+	if InCombatLockdown and InCombatLockdown() then return end
 
-	local list = GLDG_DataGreet.ByeGuild
+	local list = GLDG_DataGreet and GLDG_DataGreet.ByeGuild
 	-- if time is between 20:00 and 06:00 use night mode
-	local hour,min = GLDG_GetTime();
-	if ((hour >= 20) or (hour <=5)) then
-		list = GLDG_DataGreet.NightGuild;
+	local hour = GLDG_GetTime()
+	if hour and ((hour >= 20) or (hour <= 5)) and GLDG_DataGreet and GLDG_DataGreet.NightGuild and GLDG_TableSize(GLDG_DataGreet.NightGuild) > 0 then
+		list = GLDG_DataGreet.NightGuild
 	end
 	list = GLDG_FilterMessages(nil, list)
 
 	local greetSize = GLDG_TableSize(list)
-	if (greetSize ==0 ) then return end
+	if (greetSize == 0) then return end
 
 	local msg = list[math.random(greetSize)]
 	msg = GLDG_ParseCustomMessage("", "", msg)
 
 	-- Send greeting (still parse for %s for backwards compatibility)
-	SendChatMessage(string.format(msg, GLDG_GuildAlias), "GUILD")
+	local ok, formatted = pcall(string.format, msg, GLDG_GuildAlias or "")
+	SafeSendChat(ok and formatted or msg, "GUILD")
 end
 
 ------------------------------------------------------------
 function GLDG.Core:ByeChannel()
-	local list = GLDG_DataGreet.ByeChannel
+	if not GLDG_ChannelName or GLDG_ChannelName == "" then return end
+	if InCombatLockdown and InCombatLockdown() then return end
+
+	local list = GLDG_DataGreet and GLDG_DataGreet.ByeChannel
 	-- if time is between 20:00 and 05:00 use night mode
-	local hour,min = GLDG_GetTime();
-	if ((hour >= 20) or (hour <=5)) then
-		list = GLDG_DataGreet.NightChannel;
+	local hour = GLDG_GetTime()
+	if hour and ((hour >= 20) or (hour <= 5)) and GLDG_DataGreet and GLDG_DataGreet.NightChannel and GLDG_TableSize(GLDG_DataGreet.NightChannel) > 0 then
+		list = GLDG_DataGreet.NightChannel
 	end
 	list = GLDG_FilterMessages(nil, list)
 
 	local greetSize = GLDG_TableSize(list)
-	if (greetSize ==0 ) then return end
+	if (greetSize == 0) then return end
 
 	local msg = list[math.random(greetSize)]
 	msg = GLDG_ParseCustomMessage("", "", msg)
 
 	-- Send greeting
 	local channel = GetChannelName(GLDG_ChannelName)
-	if (channel) then
-		SendChatMessage(msg, "CHANNEL", nil, tostring(channel))
+	if channel and channel > 0 then
+		local ok, formatted = pcall(string.format, msg, GLDG_GuildAlias or "")
+		SafeSendChat(ok and formatted or msg, "CHANNEL", nil, tostring(channel))
 	end
 end
 
 ------------------------------------------------------------
 -- Later greeting functions
-function GLDG.Core:KeyLater()
-	if (GLDG_Data.GreetGuild[GLDG.Realm.." - "..GLDG.Player]) then
+function GLDG.Core:KeyLater(forceGuildFallback)
+	local doGuild, doChannel = GetCharGreetTargets(forceGuildFallback)
+	if doGuild then
 		self:LaterGuild()
 	end
-	if (GLDG_Data.GreetChannel[GLDG.Realm.." - "..GLDG.Player]) then
+	if doChannel then
 		self:LaterChannel()
 	end
 end
 
 ------------------------------------------------------------
 function GLDG.Core:LaterGuild()
-	if (GLDG.unique_GuildName=="") then return end
+	if not HasGuild() then return end
+	if InCombatLockdown and InCombatLockdown() then return end
 
-	local list = GLDG_DataGreet.LaterGuild
+	local list = GLDG_DataGreet and GLDG_DataGreet.LaterGuild
 	list = GLDG_FilterMessages(nil, list)
 
 	local greetSize = GLDG_TableSize(list)
-	if (greetSize ==0 ) then return end
+	if (greetSize == 0) then return end
 
 	local msg = list[math.random(greetSize)]
 	msg = GLDG_ParseCustomMessage("", "", msg)
 
 	-- Send greeting (still parse for %s for backwards compatibility)
-	SendChatMessage(string.format(msg, GLDG_GuildAlias), "GUILD")
+	local ok, formatted = pcall(string.format, msg, GLDG_GuildAlias or "")
+	SafeSendChat(ok and formatted or msg, "GUILD")
 end
 
 ------------------------------------------------------------
 function GLDG.Core:LaterChannel()
-	local list = GLDG_DataGreet.LaterChannel
+	if not GLDG_ChannelName or GLDG_ChannelName == "" then return end
+	if InCombatLockdown and InCombatLockdown() then return end
+
+	local list = GLDG_DataGreet and GLDG_DataGreet.LaterChannel
 	list = GLDG_FilterMessages(nil, list)
 
 	local greetSize = GLDG_TableSize(list)
-	if (greetSize ==0 ) then return end
+	if (greetSize == 0) then return end
 
 	local msg = list[math.random(greetSize)]
 	msg = GLDG_ParseCustomMessage("", "", msg)
 
 	-- Send greeting
 	local channel = GetChannelName(GLDG_ChannelName)
-	if (channel) then
-		SendChatMessage(msg, "CHANNEL", nil, tostring(channel))
+	if channel and channel > 0 then
+		local ok, formatted = pcall(string.format, msg, GLDG_GuildAlias or "")
+		SafeSendChat(ok and formatted or msg, "CHANNEL", nil, tostring(channel))
 	end
 end
 
 ------------------------------------------------------------
 -- Key shortcut functions
-function GLDG.Core:KeyBye()
-	if (GLDG_Data.GreetGuild[GLDG.Realm.." - "..GLDG.Player]) then
+function GLDG.Core:KeyBye(forceGuildFallback)
+	local doGuild, doChannel = GetCharGreetTargets(forceGuildFallback)
+	if doGuild then
 		self:ByeGuild()
 	end
-	if (GLDG_Data.GreetChannel[GLDG.Realm.." - "..GLDG.Player]) then
+	if doChannel then
 		self:ByeChannel()
 	end
 end
