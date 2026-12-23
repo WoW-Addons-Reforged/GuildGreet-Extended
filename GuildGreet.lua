@@ -106,8 +106,12 @@ local defaults = {
 			ShowWhoSpam = false,
 			ListAchievments = false,
 			SupressGreet = false,
+			SupressJoin = false,
 			SupressLevel = false,
+			SupressRank = false,
 			SupressAchievment = false,
+			NoGratsOnLogin = false,
+			DeltaPopup = true,
 		},
 		
 		-- Farben
@@ -538,6 +542,9 @@ function GLDG:OnEnable()
 	if not GLDG_InitComplete then
 		GLDG_Init()
 	end
+
+	-- Apply initial queue visibility (e.g. ListVisible = true) on login
+	self:ShowQueue()
 
 	-- Periodic update timer (replaces legacy XML <OnUpdate>)
 	if not self.updateTimer then

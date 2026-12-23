@@ -5,6 +5,13 @@ All notable changes to **GuildGreet Extended** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **Profile & Settings Persistence on Login (`core/GuildGreet-Utils.lua`, `core/GuildGreet-Messages.lua`, `GuildGreet.lua`, #66)**:
+  - Fixed `GLDG.Utils:InitFull()` unconditionally resetting `GLDG_Data.GuildSettings.DeltaPopup = true`, `GLDG_Data.UpdateTime = 0`, and `GLDG_Data.GuildSettings.NoGratsOnLogin = false` (due to a `SupressNoGratsOnLogin` typo) on every login, and added missing `GuildSettings` defaults (`DeltaPopup`, `NoGratsOnLogin`, `SupressJoin`, `SupressRank`) to the AceDB `defaults` table.
+  - Called `ShowQueue()` during `OnEnable()` and `PLAYER_ENTERING_WORLD` so enabling **"List header is always visible"** (`ListVisible`) immediately displays the Greeting Queue header on login instead of staying hidden until toggled.
+
 ## [13.4.1] - 2026-12-19
 
 ### Fixed

@@ -632,7 +632,7 @@ function GLDG.Utils:InitFull()
 
 	if GLDG_Data.GuildSettings.RelogTime == nil then GLDG_Data.GuildSettings.RelogTime = 0 end
 	if not GLDG_Data.GuildSettings.MinLevelUp then GLDG_Data.GuildSettings.MinLevelUp = 0 end
-	GLDG_Data.UpdateTime = 0
+	if GLDG_Data.UpdateTime == nil then GLDG_Data.UpdateTime = 0 end
 	if not GLDG_Data.GuildSettings.UseGuildDefault then GLDG_Data.GuildSettings.UseGuildDefault = false end
 	if not GLDG_Data.ListSize then GLDG_Data.ListSize = 5 end
 	if not GLDG_Data.PlayerChatFrame then GLDG_Data.PlayerChatFrame = {} end
@@ -732,12 +732,12 @@ function GLDG.Utils:InitFull()
 	if not GLDG_Data.GuildSettings.SupressLevel		then GLDG_Data.GuildSettings.SupressLevel = false end
 	if not GLDG_Data.GuildSettings.SupressRank		then GLDG_Data.GuildSettings.SupressRank = false end
 	if not GLDG_Data.GuildSettings.SupressAchievment	then GLDG_Data.GuildSettings.SupressAchievment = false end
-	if not GLDG_Data.GuildSettings.SupressNoGratsOnLogin		then GLDG_Data.GuildSettings.NoGratsOnLogin = false end
+	if GLDG_Data.GuildSettings.NoGratsOnLogin == nil	then GLDG_Data.GuildSettings.NoGratsOnLogin = false end
 
 	if not GLDG_Data.UseLocalTime		then GLDG_Data.UseLocalTime = false end
 	if not GLDG.db.profile.ShowNewerVersions	then GLDG.db.profile.ShowNewerVersions = false end
 	if not GLDG_Data.AutoWho		then GLDG_Data.AutoWho = false end
-	GLDG_Data.GuildSettings.DeltaPopup = true
+	if GLDG_Data.GuildSettings.DeltaPopup == nil then GLDG_Data.GuildSettings.DeltaPopup = true end
 	if not GLDG.db.profile.ExtendPlayerMenu then GLDG.db.profile.ExtendPlayerMenu = false end
 	-- convert for API 6.0.2 begin
 	if GLDG_Data.GuildSettings.SupressGreet==1		then GLDG_Data.GuildSettings.SupressGreet = true end

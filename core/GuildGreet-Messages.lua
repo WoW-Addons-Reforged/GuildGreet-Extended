@@ -935,6 +935,9 @@ function GLDG.Messages:OnEvent(mainObj, event, ...)
 		end
 		GLDG_CheckForGuildAlert()
 		GLDG_InitRoster()
+		if mainObj and mainObj.ShowQueue then
+			mainObj:ShowQueue()
+		end
 		mainObj:UnregisterEvent("PLAYER_ENTERING_WORLD")
 		mainObj:RegisterEvent("GUILD_ROSTER_UPDATE", "OnEvent")
 		mainObj:RegisterEvent("FRIENDLIST_UPDATE", "OnEvent")
