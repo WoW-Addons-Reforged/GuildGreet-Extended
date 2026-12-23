@@ -5,7 +5,7 @@ All notable changes to **GuildGreet Extended** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [13.4.2] - 2026-12-23
 
 ### Fixed
 - **Profile & Settings Persistence on Login (`core/GuildGreet-Utils.lua`, `core/GuildGreet-Messages.lua`, `GuildGreet.lua`, #66)**:
